@@ -67,7 +67,7 @@ function show(button) {
     button.classList.add('show');
     button.setAttribute('aria-pressed', 'true');
     if (visible(video)) {
-      if (!video.poster) video.poster = '/assets/proj-jevolution.png';
+      if (!video.poster) video.poster = '/assets/jevolution-poster.jpg';
       if (video.readyState > 0) video.currentTime = 0;
     }
     if (visible(diagram)) diagramTime = paused ? 4.54 : 1.02;
