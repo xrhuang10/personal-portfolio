@@ -1,9 +1,20 @@
 const nav = document.querySelector('.contents');
 const trigger = nav.querySelector('.contents-trigger');
-const links = [...nav.querySelectorAll('a')];
+const list = nav.querySelector('ol');
+const links = [...list.querySelectorAll('a')];
 const heads = links.map((link) => document.getElementById(link.hash.slice(1)));
 let stops = [];
 let active;
+
+// Keep the current section in view when a long contents list scrolls independently.
+function revealActive() {
+  if (list.scrollHeight <= list.clientHeight) return;
+  const item = links[active];
+  const top = item.offsetTop;
+  const bottom = top + item.offsetHeight;
+  if (top < list.scrollTop) list.scrollTop = top;
+  else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+}
 
 function select(index) {
   if (index === active) return;
@@ -13,6 +24,7 @@ function select(index) {
     else link.removeAttribute('aria-current');
   });
   trigger.querySelector('strong').textContent = links[index].textContent;
+  revealActive();
 }
 
 function followScroll() {
@@ -46,6 +58,7 @@ function measure() {
     if (i) limit = stops[i] - Math.min(positions[i] - positions[i - 1], max / heads.length);
   }
   followScroll();
+  revealActive();
 }
 
 function close() {
@@ -55,6 +68,7 @@ function close() {
 trigger.hidden = false;
 trigger.addEventListener('click', () => {
   trigger.setAttribute('aria-expanded', trigger.getAttribute('aria-expanded') !== 'true');
+  revealActive();
 });
 document.addEventListener('click', (e) => {
   if (!trigger.contains(e.target)) close();
