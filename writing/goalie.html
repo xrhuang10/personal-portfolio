@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>We already found a goalie · Xirui Huang</title>
+    <meta
+      name="description"
+      content="A pickup hockey example of a race condition in a scheduled reminder."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/pickup.css" />
+    <link rel="stylesheet" href="/writing.css" />
+    <script type="module" src="/reading.js"></script>
+    <script type="module" src="/pickup.js"></script>
+  </head>
+  <body id="top">
+    <header>
+      <a class="brand" href="/" aria-label="Xirui Huang, home">
+        <img src="/favicon.svg" alt="" /><span>Xirui Huang</span>
+      </a>
+      <nav aria-label="Pages">
+        <a href="/">Home</a>
+        <a href="/projects.html">Projects</a>
+        <a aria-current="page" href="/writing.html">Writing</a>
+        <a class="contact" href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <button class="theme" hidden type="button" aria-label="Switch to dark mode"></button>
+      </nav>
+    </header>
+    <main>
+      <div class="post story" data-slug="writing/goalie">
+        <a class="back" href="/writing.html">← Writing</a>
+        <article aria-labelledby="title">
+          <div class="mast">
+            <h1 id="title">We already found a goalie</h1>
+            <p class="dateline">
+              <time datetime="2026-12">December 2026</time><span aria-hidden="true">·</span>2 min
+              read
+            </p>
+            <p class="summary">How a reminder goes stale on its way to the group chat.</p>
+          </div>
+          <div class="reading">
+            <nav class="contents" aria-label="Table of contents">
+              <div class="contents-title">Contents</div>
+              <button
+                class="contents-trigger"
+                hidden
+                type="button"
+                aria-controls="list"
+                aria-expanded="false"
+              >
+                <span>Contents</span><strong>One open spot</strong>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+                  <path
+                    d="m3 6 5 5 5-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                  />
+                </svg>
+              </button>
+              <ol id="list">
+                <li><a href="#spot" aria-current="location">One open spot</a></li>
+                <li><a href="#timing">A check at seven</a></li>
+                <li><a href="#gap">Two people, one spot</a></li>
+                <li><a href="#test">Testing for silence</a></li>
+              </ol>
+            </nav>
+            <div class="copy">
+              <section aria-labelledby="spot">
+                <h2 tabindex="-1" id="spot">One open spot</h2>
+                <p>
+                  I keep coming back to a question from my time at
+                  <a href="https://www.coderabbit.ai/" target="_blank" rel="noopener noreferrer"
+                    >CodeRabbit</a
+                  >. If no message went out, how do I know the code worked?
+                </p>
+                <p>
+                  Here’s the pickup hockey version. Say we’ve got ice at eight. At 6:55 we’re short
+                  a goalie, so I schedule a message for seven. “Anyone free to play net tonight?”
+                </p>
+                <p>
+                  At 6:58 a friend texts me directly. He’s in. I add him to the roster and put my
+                  phone away.
+                </p>
+                <p>At seven the message goes out anyway. Now a third goalie is packing his gear.</p>
+              </section>
+              <section aria-labelledby="timing">
+                <h2 tabindex="-1" id="timing">A check at seven</h2>
+                <p>
+                  The trouble with scheduling a text is that I have to decide at 6:55 what will be
+                  true at seven.
+                </p>
+                <p>
+                  I can put off that decision. I schedule a job that checks the roster at seven and
+                  sends a text only if the spot is still open.
+                </p>
+                <figure class="story-media clock-demo" hidden>
+                  <div class="timing">
+                    <span class="outdoor" aria-hidden="true"><span class="netminder"></span></span>
+                    <div class="controls">
+                      <div class="clock-row">
+                        <label for="minute">Goalie joins</label
+                        ><output for="minute" id="signup">6:58 pm</output>
+                      </div>
+                      <input
+                        id="minute"
+                        type="range"
+                        min="-5"
+                        max="5"
+                        value="-2"
+                        step="1"
+                        aria-describedby="ruling"
+                      />
+                      <div class="ticks" aria-hidden="true">
+                        <span>6:55</span><b>7:00 check</b><span>7:05</span>
+                      </div>
+                      <div id="ruling" role="status">
+                        <b>Skip the text.</b> The goalie is on the roster by seven.
+                      </div>
+                    </div>
+                  </div>
+                  <figcaption>
+                    Move the slider to change when the goalie joins. The check stays at seven.
+                  </figcaption>
+                </figure>
+              </section>
+              <section aria-labelledby="gap">
+                <h2 tabindex="-1" id="gap">Two people, one spot</h2>
+                <p>
+                  A goalie could still sign up in the millisecond between my roster check and the
+                  text going out. That’s a race condition. Whether the reminder makes sense depends
+                  on which thing happens first.
+                </p>
+                <p>
+                  For pickup, I’d live with the occasional extra text. I’d be much stricter about
+                  the button to claim the spot. I’d make checking availability and claiming it one
+                  operation. That way two people can tap the button, but only one gets told to bring
+                  their pads.
+                </p>
+              </section>
+              <section aria-labelledby="test">
+                <h2 tabindex="-1" id="test">Testing for silence</h2>
+                <p>
+                  I’d freeze the clock at 6:55, schedule the check, fill the spot and advance to
+                  seven. I’d check that the job finished and the outbox is empty.
+                </p>
+                <p>
+                  It’s easy to forget to check that the job finished. An empty outbox is also what
+                  you get when the worker crashes before it looks at the roster.
+                </p>
+                <p>
+                  Then I’d run the same test with the spot open and expect exactly one text. That’s
+                  the test that makes me trust the silence.
+                </p>
+              </section>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="article-footer">
+      <nav class="post-links" aria-label="Article navigation">
+        <a href="/writing.html">← All writing</a>
+        <a class="to-top" href="#top">Back to top ↑</a>
+      </nav>
+      <nav aria-label="Contact links">
+        <a href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/xrhuang10"
+          >GitHub ↗</a
+        >
+        <a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/xrhuang10"
+          >LinkedIn ↗</a
+        >
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://scholar.google.com/citations?user=DcIPppQAAAAJ&amp;hl=en"
+          >Scholar ↗</a
+        >
+        <a target="_blank" rel="noopener noreferrer" href="https://x.com/xrhuang10">X ↗</a>
+      </nav>
+    </footer>
+  </body>
+</html>

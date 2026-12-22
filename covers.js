@@ -213,6 +213,100 @@ function scan(target, timing) {
     v.restore();
   }
 }
+// Rasterize a pocket camera, then print it through the same screen as the other covers.
+function cameraPrint(w, h) {
+  const plate = document.createElement('canvas');
+  plate.width = Math.ceil(w);
+  plate.height = Math.ceil(h);
+  const c = plate.getContext('2d');
+  const gray = (n) => grays[n];
+  const sweep = (x, y, dx, dy, tones) => {
+    const gradient = c.createLinearGradient(x, y, x + dx, y + dy);
+    tones.forEach((tone, i) => gradient.addColorStop(i / (tones.length - 1), gray(tone)));
+    return gradient;
+  };
+  function box(x, y, width, height, radius, fill) {
+    c.fillStyle = typeof fill === 'number' ? gray(fill) : fill;
+    c.beginPath();
+    c.roundRect(x, y, width, height, radius);
+    c.fill();
+  }
+  function disc(x, y, r, fill) {
+    c.fillStyle = typeof fill === 'number' ? gray(fill) : fill;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+  }
+  box(0, 0, w, h, 0, sweep(0, 0, 0, h, [249, 247, 219]));
+  const scale = Math.min(w / 435, h / 321);
+  c.translate(w / 2, h / 2);
+  c.scale(scale, scale);
+  c.rotate(-0.159);
+  c.translate(-171, -98);
+  c.shadowColor = '#0009';
+  c.shadowOffsetY = 13 * scale;
+  c.shadowBlur = 16 * scale;
+  box(3, 15, 343, 194, 22, 34);
+  c.shadowColor = 'transparent';
+  // Shutter, film advance dial and polished top plate.
+  box(54, -12, 53, 17, 5, 13);
+  box(57, -11, 47, 8, 3, sweep(57, 0, 47, 0, [142, 245, 119, 29]));
+  box(229, -10, 70, 16, 4, 12);
+  for (let x = 231; x < 299; x += 4) box(x, -9, 1.65, 9, 0, 206);
+  box(1, 1, 346, 207, 23, 6);
+  box(2, 2, 342, 201, 21, sweep(2, 2, 342, 0, [63, 221, 179, 98, 32]));
+  box(3, 3, 336, 196, 20, 14);
+  box(4, 4, 333, 189, 19, sweep(4, 0, 333, 0, [138, 238, 198, 245, 165, 107]));
+  box(8, 5, 311, 3, 2, 255);
+  box(2, 56, 337, 132, 5, 6);
+  box(7, 61, 326, 125, 3, sweep(0, 60, 0, 125, [62, 23, 11]));
+  for (let j = 63; j < 185; j += 4)
+    for (let i = 9 + (j % 8); i < 331; i += 8) box(i, j, 2.5, 2, 0, 94);
+  box(10, 191, 309, 4, 2, 230);
+  box(16, 58, 42, 128, 10, sweep(16, 0, 42, 0, [31, 93, 42, 7, 15]));
+  for (let y = 67; y < 183; y += 6) box(19, y, 32, 2, 1, 0);
+  // Flash reflector, rangefinder and sensor.
+  box(22, 15, 88, 32, 6, 9);
+  box(26, 19, 80, 24, 4, 251);
+  for (let x = 29; x < 104; x += 5) box(x, 20, 1.6, 22, 0, 79);
+  box(29, 27, 74, 7, 1, 255);
+  box(239, 14, 66, 33, 6, 8);
+  box(244, 18, 55, 25, 4, sweep(244, 18, 12, 24, [200, 53, 3, 112]));
+  box(251, 20, 15, 4, 1, 246);
+  disc(128, 31, 8, 13);
+  disc(126, 29, 3, 239);
+  box(72, 76, 18, 9, 2, 215);
+  // Raised barrel with a knurled silver ring.
+  c.translate(182, 119);
+  disc(7, 10, 94, 3);
+  disc(4, 6, 92, sweep(-80, 0, 165, 0, [34, 119, 5, 67, 5]));
+  disc(0, 0, 92, 6);
+  disc(0, 0, 89, sweep(-70, -61, 128, 123, [255, 153, 33, 245, 76]));
+  for (let i = 0; i < 128; i++) {
+    c.rotate(Math.PI / 64);
+    box(0, 79, 1.8, 9, 0, 26);
+  }
+  for (const [radius, gray] of [
+    [81, 5],
+    [77, 212],
+    [75, 14],
+    [66, 98],
+    [64, 7],
+    [59, 195],
+    [57, 10],
+  ])
+    disc(0, 0, radius, gray);
+  disc(0, 0, 53, sweep(-41, -33, 75, 77, [165, 18, 0, 5, 108]));
+  disc(0, 0, 40, 9);
+  disc(0, 0, 34, sweep(-22, -28, 44, 58, [91, 8, 0, 31]));
+  disc(0, 0, 22, 1);
+  disc(-18, -21, 9, 250);
+  disc(-4, -31, 3.5, 200);
+  disc(24, 19, 5.5, 127);
+  const image = c.getImageData(0, 0, plate.width, plate.height);
+  return (x, y) => 1 - image.data[4 * (Math.floor(x) + Math.floor(y) * image.width)] / 255;
+}
+
 function drawCover(el, target = el) {
   const timing = target === el ? null : makeTimingBrush();
   if (el.dataset.kind === 'scan') return scan(target, timing);
@@ -263,6 +357,41 @@ function drawCover(el, target = el) {
       let z = Math.cos(m * 3.5 + 2 * v - 0.5);
       return 0.48 + 0.51 * z + 0.1 * Math.sin(24 * m);
     }, 1.88);
+  } else if (kind === 'camera') {
+    screen(timing ? null : cameraPrint(W, H), 1.85);
+  } else if (kind === 'channel') {
+    // A channel mark with a beveled face, printed on the same grid as the fade.
+    const size = Math.min(W, H * 1.14) / 370;
+    const edge = (x, y) => {
+      const u = Math.abs(x + y * 0.23),
+        v = Math.abs(y);
+      const bar = (a, b) => {
+        const dx = Math.abs(a - 47) - 14,
+          dy = b - 106;
+        return Math.hypot(Math.max(0, dx), Math.max(0, dy)) + Math.min(0, Math.max(dx, dy)) - 8;
+      };
+      return Math.min(bar(u, v), bar(v, u));
+    };
+    screen((a, b) => {
+      const u = (a - W * 0.5) / size,
+        v = (b - H * 0.5) / size;
+      const x = 0.925 * u - 0.38 * v + 15,
+        y = (0.38 * u + 0.925 * v) / 0.82 + 25;
+      const d = edge(x, y);
+      if (d < 0) {
+        if (d > -2.2) return 1;
+        if (d > -5) return 0;
+        return 0.12 + 0.13 * Math.sin(x * 0.024 + y * 0.019) + 0.11 * Math.cos(y * 0.034);
+      }
+      for (let k = 1; k <= 51; k += 1.5) {
+        const py = y - k;
+        if (edge(x, py) > 0) continue;
+        const light = (edge(x + 1, py) - edge(x - 1, py)) / 2;
+        return k > 48 || (k > 39 && k < 42) ? 1 : 0.78 + 0.33 * light + 0.11 * Math.cos(k / 6);
+      }
+      const shade = Math.max(0, 1 - Math.max(0, edge(x - 6, y - 61)) / 21);
+      return 0.024 + 0.56 * shade + 0.1 * (b / H);
+    }, 1.85);
   } else if (kind === 'cells') {
     c.save();
     c.translate(250, H / 2);

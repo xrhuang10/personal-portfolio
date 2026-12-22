@@ -1,0 +1,181 @@
+.phomo-stage,
+.phomo-preview {
+  isolation: isolate;
+  position: relative;
+  background: radial-gradient(ellipse at 52% 44%, #514036 0%, #262120 39%, #100f10 84%);
+  overflow: hidden;
+  container-type: size;
+}
+.device {
+  height: 90%;
+  aspect-ratio: 468 / 970;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border-radius: 20% / 10%;
+  box-shadow:
+    0 1px 2px #0007,
+    0 7px 16px #0007;
+  background: #0b0b0c;
+  user-select: none;
+}
+.device img {
+  position: absolute;
+  top: -15.15%;
+  left: -6.08%;
+  width: 112.2%;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.phomo-preview .device {
+  height: min(88cqh, 66cqw);
+  --tilt: 0deg;
+  --move: 0%;
+  --drop: 0%;
+  transform: translate(calc(-50% + var(--move)), calc(-50% + var(--drop))) rotate(var(--tilt));
+}
+.phomo-preview .event,
+.phomo-preview .album {
+  height: min(78cqh, 58cqw);
+  filter: brightness(0.87);
+  --drop: 6%;
+}
+.phomo-preview .event {
+  --tilt: -10deg;
+  --move: -99%;
+}
+.phomo-preview .album {
+  --tilt: 10deg;
+  --move: 99%;
+}
+.phomo-preview .roll {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .show .phomo-preview .device {
+    animation: spread 0.75s cubic-bezier(0.22, 0.64, 0.27, 1) both;
+  }
+  .show .phomo-preview .roll {
+    animation: shutter 5.6s ease-in-out infinite;
+  }
+  body:has(#pause[aria-label='Play motion']) .show .phomo-preview :is(.device, .roll) {
+    animation: none;
+  }
+}
+@keyframes spread {
+  from {
+    transform: translate(calc(-50% + var(--move) * 0.78), -41%) rotate(0);
+  }
+}
+@keyframes shutter {
+  0%,
+  35%,
+  88%,
+  100% {
+    opacity: 0;
+  }
+  45%,
+  77% {
+    opacity: 1;
+  }
+}
+
+.phomo-gallery {
+  margin: 26px 0 19px;
+}
+.phomo-stage {
+  aspect-ratio: 1.65;
+  border-radius: 5px;
+  touch-action: pan-y pinch-zoom;
+}
+.phomo-stage .device {
+  transition:
+    transform 0.37s cubic-bezier(0.2, 0.7, 0.3, 1),
+    opacity 0.32s,
+    filter 0.32s;
+}
+.phomo-stage [data-position='current'] {
+  z-index: 2;
+}
+.phomo-stage [data-position='prev'],
+.phomo-stage [data-position='next'] {
+  cursor: pointer;
+  z-index: 1;
+  filter: brightness(0.73);
+}
+.phomo-stage [data-position='prev'] {
+  transform: translate(-153%, -50%) scale(0.84);
+}
+.phomo-stage [data-position='next'] {
+  transform: translate(53%, -50%) scale(0.84);
+}
+.phomo-stage [data-position='away'] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.72);
+}
+@media (hover: hover) {
+  .phomo-stage [data-position]:hover {
+    filter: none;
+  }
+}
+.phomo-gallery figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  min-height: 50px;
+  letter-spacing: -0.25px;
+}
+.phomo-gallery figcaption button {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+}
+.phomo-gallery figcaption button:first-child {
+  margin-left: -10px;
+}
+.phomo-gallery figcaption button:last-child {
+  margin-right: -10px;
+}
+.phomo-gallery figcaption span span {
+  margin-left: 7px;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: #6a6b70;
+}
+[data-theme='dark'] .phomo-gallery figcaption span span {
+  color: #b6b7bf;
+}
+@media (max-width: 600px) {
+  .phomo-stage {
+    aspect-ratio: 1.08;
+  }
+  .phomo-stage [data-position='prev'] {
+    transform: translate(-145%, -50%) scale(0.8);
+  }
+  .phomo-stage [data-position='next'] {
+    transform: translate(45%, -50%) scale(0.8);
+  }
+  .phomo-gallery ~ .links {
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+}
+@media (min-width: 601px) and (max-width: 760px) {
+  .home-grid .phomo-preview .event {
+    --move: -129%;
+  }
+  .home-grid .phomo-preview .album {
+    --move: 129%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phomo-stage .device {
+    transition: none;
+  }
+}

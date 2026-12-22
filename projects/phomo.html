@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phomo · Xirui Huang</title>
+    <meta
+      name="description"
+      content="Phomo is an iPhone camera for private event albums, built to work even when the whole group loses signal."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/phomo.css" />
+    <script type="module" src="/phomo.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="Xirui Huang, home">
+        <img src="/favicon.svg" alt="" /><span>Xirui Huang</span>
+      </a>
+      <nav aria-label="Pages">
+        <a href="/">Home</a>
+        <a aria-current="page" href="/projects.html">Projects</a>
+        <a href="/writing.html">Writing</a>
+        <a class="contact" href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <button class="theme" hidden type="button" aria-label="Switch to dark mode"></button>
+      </nav>
+    </header>
+    <main>
+      <div class="post">
+        <a class="back" href="/projects.html">← Projects</a>
+        <article>
+          <h1>Phomo</h1>
+          <p class="dateline">
+            iOS · September 2026 ·
+            <a
+              href="https://apps.apple.com/us/app/phomo-event-photo-sharing/id6789792888"
+              target="_blank"
+              rel="noopener noreferrer"
+              >App Store ↗</a
+            >
+          </p>
+          <p>
+            I kept coming home from nights out in Austin with an empty camera roll. The photos were
+            on someone else’s phone, and half the time I didn’t have their number.
+          </p>
+          <p>
+            I built Phomo with three friends. You join an event with a link or code and shoot in the
+            app. During the event you can only see your own shots. Later, the whole group’s photos
+            unlock at once. You have 24 hours to save your favorites.
+          </p>
+          <figure class="phomo-gallery" aria-label="Phomo on iPhone">
+            <div class="phomo-stage">
+              <div class="device" data-position="away" data-caption="Event list" aria-hidden="true">
+                <img
+                  src="/assets/phomo-1.jpg"
+                  alt="Two private events in the Phomo app"
+                  width="525"
+                  height="1136"
+                  draggable="false"
+                />
+              </div>
+              <div
+                class="device"
+                data-position="prev"
+                data-caption="Join with a code"
+                aria-hidden="true"
+              >
+                <img
+                  src="/assets/phomo-3.jpg"
+                  alt="An invitation to join Sam’s Send-off"
+                  width="525"
+                  height="1136"
+                  draggable="false"
+                />
+              </div>
+              <div
+                class="device"
+                data-position="current"
+                data-caption="Take a photo"
+                aria-hidden="false"
+              >
+                <img
+                  src="/assets/phomo-5.jpg"
+                  alt="Phomo’s camera at a party with confetti in the air"
+                  width="525"
+                  height="1136"
+                  draggable="false"
+                />
+              </div>
+              <div class="device" data-position="next" data-caption="Your shots" aria-hidden="true">
+                <img
+                  src="/assets/phomo-6.jpg"
+                  alt="A grid showing only your own photos during the event"
+                  width="525"
+                  height="1136"
+                  draggable="false"
+                />
+              </div>
+              <div
+                class="device"
+                data-position="away"
+                data-caption="Before the reveal"
+                aria-hidden="true"
+              >
+                <img
+                  src="/assets/phomo-8.jpg"
+                  alt="A blurred birthday album waiting to open"
+                  width="525"
+                  height="1136"
+                  draggable="false"
+                />
+              </div>
+              <div
+                class="device"
+                data-position="away"
+                data-caption="The shared album"
+                aria-hidden="true"
+              >
+                <img
+                  src="/assets/phomo-9.jpg"
+                  alt="The whole group’s shots in one album, with time remaining"
+                  width="525"
+                  height="1136"
+                  draggable="false"
+                />
+              </div>
+              <div
+                class="device"
+                data-position="away"
+                data-caption="Save a favorite"
+                aria-hidden="true"
+              >
+                <img
+                  src="/assets/phomo-10.jpg"
+                  alt="A birthday photo with a save button"
+                  width="525"
+                  height="1136"
+                  draggable="false"
+                />
+              </div>
+            </div>
+            <figcaption>
+              <button type="button" aria-label="Previous screen" hidden>←</button>
+              <span aria-live="polite" aria-atomic="true">Take a photo <span>3 / 7</span></span>
+              <button type="button" aria-label="Next screen" hidden>→</button>
+            </figcaption>
+          </figure>
+          <p>
+            We took an early build on a class rafting trip and lost signal for hours. I’d been
+            saving photos in a temporary folder that iOS could clear before we got back online.
+          </p>
+          <p>
+            I changed the camera to save each JPEG on the phone and queue it for upload. When you
+            get signal back, Phomo puts the photo where it belongs in the album. A shot from halfway
+            down the river comes before the drive home, even if it uploads last.
+          </p>
+          <p class="tools">React Native · TypeScript · Swift · AVFoundation · AWS</p>
+          <p class="links">
+            <a
+              href="https://x.com/xrhuang10/status/2103220433231462578"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Build story ↗</a
+            >
+            <a href="https://www.getphomo.com/" target="_blank" rel="noopener noreferrer"
+              >Website ↗</a
+            >
+          </p>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <a href="mailto:xrhuang10@gmail.com">xrhuang10@gmail.com</a>
+
+      <nav aria-label="Social links">
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/xrhuang10"
+          >GitHub ↗</a
+        >
+        <a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/xrhuang10"
+          >LinkedIn ↗</a
+        >
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://scholar.google.com/citations?user=DcIPppQAAAAJ&amp;hl=en"
+          >Scholar ↗</a
+        >
+        <a target="_blank" rel="noopener noreferrer" href="https://x.com/xrhuang10">X ↗</a>
+      </nav>
+    </footer>
+  </body>
+</html>

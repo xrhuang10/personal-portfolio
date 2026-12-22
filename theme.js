@@ -1,15 +1,16 @@
 // Set the theme before the stylesheet loads to avoid a flash on page changes.
 (() => {
-  const preference = matchMedia('(prefers-color-scheme: dark)');
-  let saved;
-  try {
-    saved = localStorage.getItem('theme');
-  } catch {
-    /* Themes still work when storage is unavailable. */
+  function readTheme() {
+    try {
+      return localStorage.getItem('theme');
+    } catch {
+      return null;
+    }
   }
+  let saved = readTheme();
 
   function apply() {
-    const dark = saved === 'dark' || (saved !== 'light' && preference.matches);
+    const dark = saved === 'dark';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     const toggle = document.querySelector('.theme');
     if (!toggle) return;
@@ -20,7 +21,12 @@
   }
 
   apply();
-  preference.addEventListener('change', apply);
+  // A page restored from history may predate a choice made on another page.
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    saved = readTheme();
+    apply();
+  });
   window.addEventListener('storage', (event) => {
     if (event.key === 'theme' || event.key === null) {
       saved = event.newValue;

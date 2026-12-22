@@ -11,6 +11,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/phomo.css" />
     <script type="module" src="/flight.js"></script>
   </head>
   <body>
@@ -84,13 +85,20 @@
         </div>
         <div class="card">
           <div class="cover">
-            <canvas class="art" data-kind="cells" aria-hidden="true"></canvas>
-            <button type="button" aria-pressed="false" aria-label="Show the Tesla mark" hidden>
-              <span class="preview tesla"><img src="/logos/tesla.svg" alt="Tesla" /></span>
+            <canvas class="art" data-kind="camera" aria-hidden="true"></canvas>
+            <button type="button" aria-pressed="false" aria-label="Preview Phomo’s camera and shared album" hidden>
+              <span class="preview phomo-preview" aria-hidden="true">
+                <span class="device event"><img src="/assets/phomo-1.jpg" alt="" /></span>
+                <span class="device album"><img src="/assets/phomo-9.jpg" alt="" /></span>
+                <span class="device camera">
+                  <img src="/assets/phomo-5.jpg" alt="" />
+                  <img class="roll" src="/assets/phomo-6.jpg" alt="" />
+                </span>
+              </span>
             </button>
           </div>
-          <h2 class="title"><a href="/writing/battery-line.html">The battery line</a></h2>
-          <p>Cell engineering · Tesla</p>
+          <h2 class="title"><a href="/projects/phomo.html">Phomo</a></h2>
+          <p>Event photo sharing · iOS</p>
         </div>
       </section>
     </main>
