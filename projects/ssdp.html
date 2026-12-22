@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SSDP · Xirui Huang</title>
-    <meta name="description" content="A pruning framework for tree-of-thought search." />
+    <meta
+      name="description"
+      content="SSDP merges similar reasoning steps during tree search. It achieved a 2.26× speedup over DPTS across two math benchmarks."
+    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
@@ -28,7 +31,15 @@
         <a class="back" href="/projects">← Projects</a>
         <article>
           <h1>SSDP</h1>
-          <p class="dateline">NeurIPS Efficient Reasoning Workshop</p>
+          <p class="dateline">
+            NeurIPS 2025 workshop ·
+            <a href="/writing/pruning">Read full post →</a>
+          </p>
+          <p>
+            A language model can suggest the same next step in different words. We built Semantic
+            Similarity-Based Dynamic Pruning (SSDP) to group similar steps that share a parent and
+            keep the highest-scoring one in each group.
+          </p>
           <div class="record">
             <canvas
               data-pruning
@@ -36,17 +47,33 @@
               aria-label="SSDP merges two similar pairs of branches, leaving four of the six nodes."></canvas>
           </div>
           <p>
-            A pruning framework for tree-of-thought search. It cuts branches that do not change the
-            answer, so a reasoning model spends less of its budget wandering. On math benchmarks: about a
-            2.3× speedup and an 85 to 90 percent reduction in search nodes, with answer quality held.
-            Cited by researchers at Google DeepMind.
+            The two highlighted pairs score 0.92 and 0.89 for similarity. Both clear our
+            0.75 cutoff, so the model only has to expand four of the six branches.
           </p>
-          <p class="tools">LLaMA · Qwen · Hugging Face · RunPod · FastAPI</p>
+          <p>
+            Across four Qwen and Llama models on MATH500 and GSM8K, SSDP was
+            <strong>2.26× faster</strong> overall than Dynamic Parallel Tree Search. Accuracy
+            dropped by 0.36 to 5.36 percentage points, depending on the model and benchmark.
+          </p>
+          <p>
+            I coauthored
+            <a href="https://arxiv.org/abs/2511.08595" target="_blank" rel="noopener noreferrer"
+              >Chopping Trees</a
+            >
+            with Joongho Kim, Zarreen Reza and Gabriel Grand. Researchers at UW–Madison,
+            Google DeepMind and Google Research cited it in
+            <a href="https://arxiv.org/pdf/2603.14769#page=16" target="_blank" rel="noopener noreferrer"
+              >POLCA</a
+            >.
+          </p>
+          <p class="tools">Llama · Qwen · Hugging Face · RunPod · FastAPI</p>
           <p class="links">
-            <a href="https://arxiv.org/abs/2511.08595" target="_blank" rel="noopener noreferrer">arXiv</a>
-            <a href="https://arxiv.org/pdf/2511.08595" target="_blank" rel="noopener noreferrer">pdf</a>
-            <a href="https://github.com/kimjoonghokim/SSDP" target="_blank" rel="noopener noreferrer">code</a>
-            <a href="/writing/pruning">note</a>
+            <a href="https://arxiv.org/pdf/2511.08595v2" target="_blank" rel="noopener noreferrer"
+              >Read the paper ↗</a
+            >
+            <a href="https://github.com/kimjoonghokim/SSDP" target="_blank" rel="noopener noreferrer"
+              >View code ↗</a
+            >
           </p>
         </article>
       </div>
