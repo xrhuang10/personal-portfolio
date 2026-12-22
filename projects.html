@@ -9,7 +9,6 @@
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/phomo.css" />
-    <link rel="stylesheet" href="/pickup.css" />
     <script type="module" src="/flight.js"></script>
   </head>
   <body>
@@ -54,14 +53,16 @@
         <div class="card">
           <div class="cover">
             <canvas class="art" data-kind="channel" aria-hidden="true"></canvas>
-            <button type="button" aria-pressed="false" aria-label="Preview the pickup hockey example" hidden>
-              <span class="preview pickup" aria-hidden="true">
-                <span class="outdoor" aria-hidden="true"><span class="netminder"></span></span>
-                <span class="game-row">
-                  <span>Friday pickup<small>8 pm · <span class="vacant">Goalie needed</span><span class="filled">You’re in net</span></small></span>
-                  <span class="play"><span class="vacant">Play in net</span><span class="filled">Leave spot</span></span>
-                </span>
-              </span>
+            <button type="button" aria-pressed="false" aria-label="Preview Slack Code channels" hidden>
+              <video
+                class="preview slack-code"
+                muted
+                playsinline
+                loop
+                preload="none"
+                poster="/assets/slack-code.jpg"
+                src="/assets/slack-code.mp4"
+                aria-hidden="true"></video>
             </button>
           </div>
           <h2 class="title"><a href="/projects/code-channels">Slack Code channels</a></h2>
