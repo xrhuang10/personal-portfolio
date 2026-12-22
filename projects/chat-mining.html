@@ -3,8 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Chat mining · Xirui Huang</title>
-    <meta name="description" content="Clustering client conversations to find workflows that fail." />
+    <title>Workflow mining · Xirui Huang</title>
+    <meta
+      name="description"
+      content="How I found over 50 recurring workflows in more than 40,000 conversations with Sequence’s AI agents."
+    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
@@ -26,25 +29,43 @@
       <div class="post">
         <a class="back" href="/projects">← Projects</a>
         <article>
-          <h1>Chat mining</h1>
+          <h1>Workflow mining</h1>
           <p class="dateline">
-            <a href="https://seqholdings.com/" target="_blank" rel="noopener noreferrer">Sequence Holdings</a>
+            <a href="https://seqholdings.com/" target="_blank" rel="noopener noreferrer"
+              >Sequence Holdings</a
+            >
+            · <a href="/writing/conversations">Read full post →</a>
           </p>
-          <div class="record">
-            <img
-              loading="lazy"
-              src="/assets/proj-chat-mining.png"
-              alt="Conversation clusters plotted in three dimensions"
-            />
-          </div>
           <p>
-            A pipeline that embeds client conversations and clusters them with HDBSCAN, on the order of
-            40,000 threads. The clusters show which workflows repeat and which ones fail. Slack alerts, a
-            client leaderboard, and BigQuery access control sit on top. Adopted by most of the team at
-            the portfolio company.
+            At Sequence, I added sharing and permissions to AI agent templates. To figure out which
+            templates to build next, I mined more than 40,000 conversations with our agents and found
+            <strong>over 50 recurring workflows</strong>.
+          </p>
+          <p>
+            People usually say what they need in the first message. Each night, a Databricks job
+            read those messages from BigQuery, turned them into embeddings, and used HDBSCAN to
+            group similar requests.
+          </p>
+          <a
+            class="project-diagram"
+            href="/assets/sequence/pipeline.png"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open full-size diagram"
+          >
+            <img
+              src="/assets/sequence/pipeline.png"
+              width="1372"
+              height="432"
+              alt="Datastream copies conversations from MongoDB to BigQuery. Trigger.dev starts a nightly Databricks job that groups and labels requests, then writes the results back to BigQuery for the team to explore."
+            />
+          </a>
+          <p>
+            Some of the tightest clusters turned out to be our own prompts. Every run of a template
+            sent the same first message. I tagged those runs and excluded them from clustering so
+            we could track template usage without burying new requests.
           </p>
           <p class="tools">Python · HDBSCAN · BigQuery · Trigger.dev · Databricks</p>
-          <p class="links"><a href="/writing/conversations">note</a></p>
         </article>
       </div>
     </main>
