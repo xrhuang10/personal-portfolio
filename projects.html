@@ -8,6 +8,8 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/phomo.css" />
+    <link rel="stylesheet" href="/pickup.css" />
     <script type="module" src="/flight.js"></script>
   </head>
   <body>
@@ -29,6 +31,39 @@
         <h1>Projects</h1>
       </section>
       <section class="grid" aria-label="Work">
+        <div class="card">
+          <div class="cover">
+            <canvas class="art" data-kind="camera" aria-hidden="true"></canvas>
+            <button type="button" aria-pressed="false" aria-label="Preview Phomo’s camera and shared album" hidden>
+              <span class="preview phomo-preview" aria-hidden="true">
+                <span class="device event"><img src="/assets/phomo-1.jpg" alt="" /></span>
+                <span class="device album"><img src="/assets/phomo-9.jpg" alt="" /></span>
+                <span class="device camera">
+                  <img src="/assets/phomo-5.jpg" alt="" />
+                  <img class="roll" src="/assets/phomo-6.jpg" alt="" />
+                </span>
+              </span>
+            </button>
+          </div>
+          <h2 class="title"><a href="/projects/phomo.html">Phomo</a></h2>
+          <p>Event photo sharing · iOS</p>
+        </div>
+        <div class="card">
+          <div class="cover">
+            <canvas class="art" data-kind="channel" aria-hidden="true"></canvas>
+            <button type="button" aria-pressed="false" aria-label="Preview the pickup hockey example" hidden>
+              <span class="preview pickup" aria-hidden="true">
+                <span class="outdoor" aria-hidden="true"><span class="netminder"></span></span>
+                <span class="game-row">
+                  <span>Friday pickup<small>8 pm · <span class="vacant">Goalie needed</span><span class="filled">You’re in net</span></small></span>
+                  <span class="play"><span class="vacant">Play in net</span><span class="filled">Leave spot</span></span>
+                </span>
+              </span>
+            </button>
+          </div>
+          <h2 class="title"><a href="/projects/code-channels.html">Slack Code channels</a></h2>
+          <p>Collaborative coding · CodeRabbit</p>
+        </div>
         <div class="card">
           <div class="cover">
             <canvas class="art" data-kind="grove" aria-hidden="true"></canvas>
