@@ -90,6 +90,7 @@
 }
 .mast .dateline {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
   margin: 9px 0 0;
@@ -119,7 +120,8 @@
 .copy section:not(:last-child) {
   margin-bottom: 32px;
 }
-.copy h2 {
+.copy h2,
+.copy h3 {
   font:
     610 19px/1.32 Inter,
     system-ui,
@@ -128,6 +130,11 @@
   margin-bottom: 9px;
   outline: none;
   scroll-margin-top: 38px;
+}
+.copy h3 {
+  font-size: 17px;
+  letter-spacing: -0.45px;
+  margin-top: 28px;
 }
 .copy p {
   color: var(--body);
@@ -183,6 +190,37 @@
   letter-spacing: -0.12px;
   color: var(--muted);
   margin-top: 9px;
+}
+.story-cover {
+  width: 100%;
+  height: auto;
+  margin-top: 21px;
+  border-radius: 5px;
+}
+.trial-photos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.63fr) minmax(0, 1fr);
+  column-gap: 12px;
+}
+.story-media > img,
+.story-media > a > img,
+.story-media > video {
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 5px;
+}
+.story-media > a {
+  display: block;
+  cursor: zoom-in;
+}
+.story-media > video {
+  display: block;
+  width: min(100%, 296px, 33svh);
+}
+.story-media + p,
+.trial-photos + p {
+  margin-top: 20px;
 }
 .article-footer {
   margin-top: 46px;
@@ -271,6 +309,18 @@
   width: 2px;
   background: var(--accent);
 }
+.contents .subheading a {
+  padding-left: 29px;
+}
+@media (min-width: 851px) {
+  .contents ol:has(.subheading) {
+    max-height: calc(100vh - 105px);
+    overflow-y: auto;
+  }
+  .contents ol:has(.subheading) a[aria-current]::before {
+    left: 0;
+  }
+}
 @media (max-width: 850px) {
   .story {
     max-width: var(--measure);
@@ -351,6 +401,7 @@
     top: calc(50% - 10px);
   }
   .copy h2,
+  .copy h3,
   .copy a {
     scroll-margin-top: 64px;
   }
@@ -392,6 +443,7 @@
     line-height: 1.66;
   }
   .mast .dateline {
+    gap: 5px;
     font-size: 12.5px;
     margin-top: 7px;
   }
@@ -427,6 +479,15 @@
   .contents-trigger {
     gap: 9px;
     font-size: 13px;
+  }
+}
+@media (max-width: 480px) {
+  .trial-photos {
+    display: block;
+  }
+  .trial-photos img {
+    width: auto;
+    max-height: 460px;
   }
 }
 @media (max-width: 365px) {

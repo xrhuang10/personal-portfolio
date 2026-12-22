@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What Shipping My Own App Taught Me: Real Users, Real Failures · Xirui Huang</title>
+    <meta
+      name="description"
+      content="A rafting trip with no signal changed how we built Phomo, a shared camera for iPhone."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/writing.css" />
+    <script type="module" src="/reading.js"></script>
+  </head>
+  <body id="top">
+    <header>
+      <a class="brand" href="/" aria-label="Xirui Huang, home">
+        <img src="/favicon.svg" alt="" /><span>Xirui Huang</span>
+      </a>
+      <nav aria-label="Pages">
+        <a href="/">Home</a>
+        <a href="/projects.html">Projects</a>
+        <a aria-current="page" href="/writing.html">Writing</a>
+        <a class="contact" href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <button class="theme" hidden type="button" aria-label="Switch to dark mode"></button>
+      </nav>
+    </header>
+    <main>
+      <div class="post story" data-slug="writing/phomo">
+        <a class="back" href="/writing.html">← Writing</a>
+        <article aria-labelledby="title">
+          <div class="mast">
+            <h1 id="title">What Shipping My Own App Taught Me: <br />Real Users, Real Failures</h1>
+            <p class="dateline">
+              <time datetime="2026-09-24">Sep 24, 2026</time><span aria-hidden="true">·</span>12 min
+              read <span aria-hidden="true">·</span
+              ><a
+                href="https://x.com/xrhuang10/status/2103220433231462578"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Original on X ↗</a
+              >
+            </p>
+            <p class="summary">
+              A rafting trip with no signal changed how we built Phomo, a shared camera for iPhone.
+            </p>
+            <img
+              src="/assets/phomo/golden-gate.jpg"
+              width="1619"
+              height="648"
+              alt="Sailboats under the Golden Gate Bridge on San Francisco Bay."
+              class="story-cover"
+            />
+          </div>
+          <div class="reading">
+            <nav class="contents" aria-label="Table of contents">
+              <div class="contents-title">Contents</div>
+              <button
+                class="contents-trigger"
+                hidden
+                type="button"
+                aria-controls="list"
+                aria-expanded="false"
+              >
+                <span>Contents</span><strong>How it started</strong>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+                  <path
+                    d="m3 6 5 5 5-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                  />
+                </svg>
+              </button>
+              <ol id="list">
+                <li><a href="#how-it-started" aria-current="location">How it started</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li class="subheading"><a href="#stack">The stack</a></li>
+                <li class="subheading"><a href="#login">Logging in without logging in</a></li>
+                <li class="subheading"><a href="#storage">Where the bytes actually live</a></li>
+                <li class="subheading"><a href="#caching">Caching and prefetching</a></li>
+                <li class="subheading"><a href="#gate">The gate</a></li>
+                <li class="subheading"><a href="#clock">The clock</a></li>
+                <li class="subheading"><a href="#shipping">Shipping it</a></li>
+                <li class="subheading"><a href="#first-test">What the first test taught me</a></li>
+                <li><a href="#hardest-decision">Hardest decision</a></li>
+              </ol>
+            </nav>
+            <div class="copy">
+              <section aria-labelledby="how-it-started">
+                <h2 id="how-it-started" tabindex="-1">How it started</h2>
+                <p>
+                  I hate leaving a party with zero photos of it. You go, you have a good time, and
+                  the only proof any of it happened is scattered across five different phones you're
+                  never going to see. I'm not texting someone I met an hour ago and will probably
+                  never talk to again asking them to send me their camera roll, and half the time I
+                  don't even have their number to ask in the first place. So the good photos from
+                  most nights just die on whoever's phone took them. This happened enough times
+                  during a fall internship in Austin (a stretch of Halloween house parties, a trip
+                  to Big Bend, team outings) that I got annoyed enough to actually build something
+                  about it.
+                </p>
+                <p>
+                  The obvious fix already exists, and it doesn't actually work. Someone makes a
+                  shared Google Photos album or a Drive folder, drops the link in the group chat,
+                  and maybe a third of the people there ever open it. Everyone else just doesn't
+                  bother. And even when people do upload, it's a dump, a hundred unsorted photos
+                  with no order and no reason to go back in, so it just sits there idle and nobody
+                  ever looks again. What actually needed to exist was simpler than that: one shared
+                  album everyone's actually in, nobody can see it while the party's happening so
+                  people are looking at each other instead of comparing camera rolls, and a real
+                  deadline once it ends so checking it isn't optional. That's Phomo 🫪
+                </p>
+                <p>
+                  I sat on the idea for about a year before writing a single line of code. No
+                  prototypes, just me turning it over in my head while I was busy with other stuff.
+                </p>
+                <p>
+                  First real attempt at building it was summer 2025 in Toronto. It was ugly. Like,
+                  genuinely embarrassing. I was on Xcode and Expo on a laptop that could barely
+                  handle either, and I spent more of that summer fighting my own dev environment
+                  than actually building the app.
+                </p>
+                <p>
+                  I didn't pick it back up seriously until this June. I got three friends to help me
+                  build it out for real, we ran actual standups, split up tasks, the whole thing,
+                  though I still wrote most of the code myself. Having people actually depending on
+                  me changed how seriously I took it.
+                </p>
+                <div class="trial-photos">
+                  <figure class="story-media">
+                    <img
+                      src="/assets/phomo/countdown.jpg"
+                      width="1500"
+                      height="2000"
+                      alt="A television propped up on cardboard boxes counts down from 44 hours and 42 minutes."
+                      loading="lazy"
+                    />
+                    <figcaption>Motivational countdown before the first trial run 😤</figcaption>
+                  </figure>
+                  <figure class="story-media">
+                    <img
+                      src="/assets/phomo/notifications.jpg"
+                      width="1179"
+                      height="2556"
+                      alt="Two Phomo alerts on the iPhone Lock Screen announce the start of an event and an album ready to view."
+                      loading="lazy"
+                    />
+                    <figcaption>
+                      Less than 24 hours before the trip, notifications finally worked. Everything
+                      else was still on fire. 🤠
+                    </figcaption>
+                  </figure>
+                </div>
+                <p>
+                  We field tested an early build on a class rafting trip in July. Turns out the app
+                  needed wifi to work, which we did not have, because we were rafting. Zero signal
+                  for hours. Combined with a few genuine arguments among the four of us about where
+                  this thing should go, that trip taught me more about the product than any amount
+                  of planning ever did. It also ended up rewriting a real chunk of the backend, more
+                  on that later.
+                </p>
+                <p>
+                  The core idea never changed through any of it though: you see your own photos as
+                  you take them, but nobody else's, until the event ends, the wait period passes,
+                  and the whole album unlocks at once for everyone at the same time. Until then all
+                  you get is a count of how many photos are coming in and a blurred teaser of the
+                  latest one. Nobody gets to cherry pick their best angle before anyone else sees
+                  the raw dump. Here's how that's actually built ;)
+                </p>
+              </section>
+              <section aria-labelledby="architecture">
+                <h2 id="architecture" tabindex="-1">Architecture</h2>
+                <p>Quick zoom out before I get into any one piece of this:</p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/phomo/architecture.jpg"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                    ><img
+                      src="/assets/phomo/architecture.jpg"
+                      width="2352"
+                      height="882"
+                      alt="The iOS app calls API Gateway and Lambda for metadata, uploads photos to S3 and downloads them through CloudFront."
+                      loading="lazy"
+                  /></a>
+                  <figcaption>System Architecture Diagram Overview</figcaption>
+                </figure>
+                <h3 id="stack" tabindex="-1">The stack</h3>
+                <p>
+                  The app itself is Expo and React Native, TypeScript, Expo Router. The camera
+                  itself isn't a JS wrapper around the system picker, it's a custom Swift module
+                  built on AVFoundation. The tricky part was the viewfinder. A single CIContext
+                  processes GPU work serially, so if the same context handles both the live preview
+                  and the full resolution JPEG encode, the viewfinder visibly stutters the moment
+                  you hit the shutter, right when you need it to keep up the most. Splitting capture
+                  into two separate CIContexts means the encode runs without blocking the preview
+                  pipeline, so what you see on screen never hitches, even mid burst. Lock screen
+                  Live Activities are their own native module using ActivityKit, so your event sits
+                  right on the Dynamic Island and can deep link straight into the camera. There's no
+                  login screen anywhere. First time you open the app, the server mints you a user id
+                  and signs you a JWT, you pick a username, and you're already in. For a group photo
+                  app, an account wall is basically how you lose the people who actually showed up.
+                </p>
+                <figure class="story-media">
+                  <img
+                    src="/assets/phomo/filter.jpg"
+                    width="553"
+                    height="553"
+                    alt="The first filter test shows an upside-down desk in the camera viewfinder."
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    Testing the filter live and praying at 1am, just for it to render upside down
+                    😀🔫. Non-enterprise Apple Developer / Xcode accounts make every rebuild
+                    painfully slow
+                  </figcaption>
+                </figure>
+                <h3 id="login" tabindex="-1">Logging in without logging in</h3>
+                <p>
+                  That "you're already in" part is doing more work than it looks like it's doing.
+                  The app never picks its own user id, the server hands you one and signs a token
+                  the app just treats as a black box. When your token expires mid session, the app
+                  doesn't throw you back to a login screen, it quietly hits a refresh endpoint in
+                  the background, which rotates the stored tokens and hands back a new pair, and
+                  whatever request you were making just retries like nothing happened. The whole
+                  point was making sure "logging in" never has to be a thing you consciously do.
+                </p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/phomo/session.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                    ><img
+                      src="/assets/phomo/session.png"
+                      width="2352"
+                      height="1326"
+                      alt="A sequence diagram traces a device session from first launch through token renewal and a retried request."
+                      loading="lazy"
+                  /></a>
+                  <figcaption>How you're logged in without ever logging in</figcaption>
+                </figure>
+                <h3 id="storage" tabindex="-1">Where the bytes actually live</h3>
+                <p>
+                  Backend is Python Lambdas sitting behind API Gateway in us-east-1. DynamoDB holds
+                  events, who's in what event, photo metadata, sessions, push tokens. S3 holds the
+                  actual photo bytes. CloudFront serves downloads off stable URLs instead of
+                  expiring presigned links, so your gallery doesn't rot while you're mid save.
+                  Photos never touch the API at all. Your phone asks for a presigned PUT, writes the
+                  JPEG straight to S3, then confirms it separately. That confirm step is idempotent,
+                  the client owns the photo's UUID, so a retry reuses it, and confirming the same
+                  photo twice just returns success instead of creating a duplicate. Sounds like a
+                  tiny detail until you've watched a flaky connection paste two copies of the same
+                  photo into a shared album. Joining an event is just a six character code plus a
+                  Universal Link on join.getphomo.com.
+                </p>
+                <figure class="story-media">
+                  <video
+                    controls
+                    playsinline
+                    preload="none"
+                    width="296"
+                    height="640"
+                    aria-label="A phone scans an event QR code on a laptop, joins the event and opens the Phomo camera."
+                    src="/assets/phomo/sharing.mp4"
+                    poster="/assets/phomo/sharing-poster.jpg"
+                  >
+                    <a href="/assets/phomo/sharing.mp4">Watch the QR code demo</a>
+                  </video>
+                  <figcaption>2am work sesh, link and QR code sharing finally worked 😳</figcaption>
+                </figure>
+                <p>
+                  One schema decision worth mentioning, the table that tracks who's in which event
+                  is keyed by user id and event id together instead of a plain foreign key column,
+                  which means one table can answer both "what events is this person in" and "who's
+                  actually at this event" without needing a second table or a join.
+                </p>
+                <p>
+                  Then came the infamous compliance issues. Since we were dealing with personal data
+                  and a social media platform, I couldn't just guess at what was required, I had to
+                  actually go read the regulations. GDPR meant a delete-account request had to
+                  actually delete everything, not just hide it from the UI. The EU's Digital
+                  Services Act meant figuring out whether Phomo even counted as a "trader" under
+                  their rules, which isn't obvious, we don't sell anything, but that's not a
+                  question you can answer without reading the actual law. And any app that lets
+                  people who don't know each other share photos needs a real way to report and block
+                  someone, not a suggestion box nobody checks. Reports route straight into a Discord
+                  bot, so a real person sees a flagged photo within minutes instead of it sitting in
+                  a queue nobody looks at.
+                </p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/phomo/moderation.jpg"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                    ><img
+                      src="/assets/phomo/moderation.jpg"
+                      width="2396"
+                      height="1424"
+                      alt="A Discord moderation channel receives a test photo report with the reason and a temporary link."
+                      loading="lazy"
+                  /></a>
+                  <figcaption>
+                    I set up a Discord server for better communication. A real report coming through
+                    to our mod channel, event, reason, and a 24 hour link to the photo
+                  </figcaption>
+                </figure>
+                <h3 id="caching" tabindex="-1">Caching and prefetching</h3>
+                <p>
+                  There's no Redis, no DAX, no backend cache sitting in front of the database. The
+                  Lambdas don't cache anything in memory either, almost every request hits DynamoDB
+                  directly. The only caching on the backend side is CloudFront in front of the two
+                  S3 buckets, one for photos, one for the join site's static HTML.
+                </p>
+                <p>
+                  The real caching lives in the mobile app, and there's more of it than I expected
+                  once I actually went and checked. Live gallery data is treated as stale after 30
+                  seconds, aggressive on purpose, since photos are actively coming in during an
+                  event. Once an event moves into grace, that same data is good for 10 minutes
+                  instead, because a locked, finished album doesn't change minute to minute. Photo
+                  metadata gets written to disk so a gallery can render instantly from a warm cache
+                  instead of waiting on a round trip, and images go through a disk backed image
+                  cache so the same JPEG never gets downloaded twice.
+                </p>
+                <p>
+                  The prefetching follows the same instinct, do the expensive work before it's asked
+                  for. The home screen quietly prefetches gallery metadata and the first 12 photos
+                  for any event that's live or in grace, before you've opened it. Tapping into a
+                  gallery or opening the camera kicks off a prefetch before the screen finishes
+                  navigating. And right after you upload a photo, the app prefetches the CDN copy
+                  before swapping out your local placeholder, so the tile never flashes empty while
+                  it waits on the network.
+                </p>
+                <h3 id="gate" tabindex="-1">The gate</h3>
+                <p>
+                  The reveal itself isn't some job that fires off and "sends the album." Photos are
+                  already sitting in S3 the second someone uploads them. What's actually locked is
+                  the query. During the event, the live gallery only hands back your own photos.
+                  It'll also tell you how many other people have posted, plus a 48 pixel blurred
+                  teaser of whatever the newest one is, enough to prove people are actually using
+                  the app, not enough to see anyone's face. The shared album endpoint is a real
+                  authorization check, not some flag in the UI. Until the server decides the event
+                  is in its grace period, it just refuses. Hosts don't get a secret backdoor either.
+                  A countdown timer in the app is a suggestion. This is an actual gate.
+                </p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/phomo/reveal.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                    ><img
+                      src="/assets/phomo/reveal.png"
+                      width="2352"
+                      height="1254"
+                      alt="The app shows personal shots and a blurred teaser during the event. The shared gallery opens after the wait."
+                      loading="lazy"
+                  /></a>
+                  <figcaption>The gate: what you can see during the event vs after</figcaption>
+                </figure>
+                <h3 id="clock" tabindex="-1">The clock</h3>
+                <p>
+                  Once an event ends, the server writes an unlock_at timestamp exactly once, first
+                  writer wins, based on the event's timezone. Daytime events that end between 6am
+                  and 6pm unlock somewhere two to four hours later. Nighttime events wait until the
+                  next morning, sometime between 9am and 1pm, so a party that ends at 1am doesn't
+                  dump everyone's photos on people who are asleep. A job runs every single minute
+                  checking for events that just hit their unlock time and pushes everyone the second
+                  it happens. Twenty four hours after that, everything gets deleted, the photos, the
+                  event, all of it. The album is a moment, not something you're supposed to keep
+                  coming back to.
+                </p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/phomo/timeline.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                    ><img
+                      src="/assets/phomo/timeline.png"
+                      width="2352"
+                      height="684"
+                      alt="The event progresses from shooting to a locked period, a shared album for 24 hours and deletion."
+                      loading="lazy"
+                  /></a>
+                  <figcaption>Why nobody sees anything until the wait is over</figcaption>
+                </figure>
+                <h3 id="shipping" tabindex="-1">Shipping it</h3>
+                <p>
+                  The backend deploys itself. Every push to main runs a GitHub Action that zips up
+                  whatever Lambda functions changed and pushes straight to AWS, no manual step. What
+                  it doesn't do is wait on tests first. There's a separate CI workflow, linting,
+                  pytest, typecheck, mobile tests, that runs on pull requests, but it's not wired
+                  into the deploy job at all. So the accurate version is: deploys are automatic and
+                  tests are automatic, they just don't talk to each other yet.
+                </p>
+                <h3 id="first-test" tabindex="-1">What the first test taught me</h3>
+                <figure class="story-media">
+                  <img
+                    src="/assets/phomo/rafting.jpg"
+                    width="724"
+                    height="724"
+                    alt="A group paddles a blue raft down the river in a grainy photo taken with Phomo."
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    One of the only photos that made it, with the in-app Polaroid filter. Everyone
+                    else's sat in the offline queue with no signal, then missed the server's
+                    end-time cutoff before they ever got the chance to sync.
+                  </figcaption>
+                </figure>
+                <p>
+                  The thing that actually forced a rewrite was that rafting trip. Photos used to get
+                  saved into iOS's caches folder, which the OS is allowed to just wipe whenever it
+                  feels like it, and uploads only worked if you had a live connection. Now the
+                  second you hit the shutter, it copies a real JPEG into the app's documents folder,
+                  queues it up locally, and quietly retries in the background whenever you get
+                  signal back or reopen the app, even if that's after the event's already ended, all
+                  the way through the wait and the viewing window. We store when the photo was
+                  actually taken, not when it finished uploading, so a photo from the middle of the
+                  river still lands in the right spot in the album. Version one of this app assumed
+                  you'd have wifi. The version that's actually live assumes you might be in a
+                  canyon.
+                </p>
+              </section>
+              <section aria-labelledby="hardest-decision">
+                <h2 id="hardest-decision" tabindex="-1">Hardest decision</h2>
+                <p>
+                  The thing we actually argued about wasn't hiding everyone else's photos until the
+                  reveal. That was never up for debate, that's the whole point of the app. Even
+                  letting the host peek early would've killed it in a week. The second one person
+                  can see the room, they start editing themselves, and everyone follows right behind
+                  them. Same reason there's no feed at all. A feed is just a ranking surface.
+                  Ranking is curation with extra steps. Curation is the exact group chat problem we
+                  were trying to get away from, just wearing a nicer outfit.
+                </p>
+                <p>
+                  Where we almost caved was on showing literally nothing. If your live gallery is
+                  empty except your own photos, you start assuming nobody else is actually using the
+                  app, and you stop bothering to upload. That's a death spiral. The fix was the 48
+                  pixel blur, you can tell the room is actually posting, you just can't tell who
+                  looked good doing it. Genuinely might be the most "product" line of code in the
+                  whole backend. Social proof with zero content.
+                </p>
+                <p>
+                  The 24 hours everyone remembers is the viewing window, not the shooting window.
+                  Events are host scheduled, default is a full day, but a picnic can just be three
+                  hours. We used to unlock the album the instant shooting stopped. That was a
+                  mistake. A party ending at 1am would unlock while half the group is still out and
+                  the other half is already asleep, and your save window would just burn away
+                  overnight while nobody's looking. So we added a wait. Day endings unlock two to
+                  four hours later. Night endings wait until the next morning. Your 24 hour save
+                  clock starts at unlock, not at the actual end of the event, otherwise a night long
+                  wait would eat half your window before you even got to use it. The random range is
+                  intentionally tight, the surprise is supposed to be the notification itself, not
+                  some twelve hour guessing game. Missing the ping is kind of like missing your
+                  BeReal, that's part of the experience, not a bug. If you open the app early it'll
+                  just show you it's still locked.
+                </p>
+                <p>
+                  We also decided the album should actually die. After the grace period, cleanup
+                  doesn't mean hiding it from the UI, it means it's gone. S3, the database rows, all
+                  of it. Sounds harsh until you remember what this was replacing, an infinite camera
+                  roll nobody ever goes back through, and a group chat nobody can search. If the
+                  photos actually mattered to you, you had 24 hours to save them. If they didn't,
+                  they shouldn't be sitting on our servers forever anyway (plus, it saves us money
+                  on storage lol).
+                </p>
+                <p>
+                  No early peek, no feed, nothing sticking around forever. The only thing we kept
+                  tweaking was the clock, because the clock is genuinely the only lever you have for
+                  getting a bunch of tired people to actually show up for the same moment at the
+                  same time.
+                </p>
+                <p>
+                  <a
+                    href="https://apps.apple.com/us/app/phomo-event-photo-sharing/id6789792888"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Phomo's live on the App Store</a
+                  >
+                  right now. It's free, no ads, no in app purchases, because the only thing that
+                  actually matters at this point is whether people use it. Still building this
+                  thing, and that rafting trip was a good reminder that whatever breaks next is
+                  probably going to teach me more than whatever I got right last time.
+                </p>
+              </section>
+              <p class="links"><a href="/projects/phomo.html">View the Phomo project →</a></p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="article-footer">
+      <nav class="post-links" aria-label="Article navigation">
+        <a href="/writing.html">← All writing</a>
+        <a class="to-top" href="#top">Back to top ↑</a>
+      </nav>
+      <nav aria-label="Contact links">
+        <a href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/xrhuang10"
+          >GitHub ↗</a
+        >
+        <a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/xrhuang10"
+          >LinkedIn ↗</a
+        >
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://scholar.google.com/citations?user=DcIPppQAAAAJ&amp;hl=en"
+          >Scholar ↗</a
+        >
+        <a target="_blank" rel="noopener noreferrer" href="https://x.com/xrhuang10">X ↗</a>
+      </nav>
+    </footer>
+  </body>
+</html>
