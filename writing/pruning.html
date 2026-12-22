@@ -6,7 +6,7 @@
     <title>Pruning the search · Xirui Huang</title>
     <meta
       name="description"
-      content="A note on SSDP, a pruning framework for language-model reasoning search."
+      content="How SSDP merges similar reasoning steps during tree search, with results on MATH500 and GSM8K."
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/theme.js"></script>
@@ -34,11 +34,15 @@
           <div class="mast">
             <h1 id="title">Pruning the search</h1>
             <p class="dateline">
-              <time datetime="2025-11">November 2025</time><span aria-hidden="true">·</span>1 min
-              read
+              <time datetime="2025-11">Nov 2025</time><span aria-hidden="true">·</span>5 min read
+              <span aria-hidden="true">·</span>
+              <a href="https://arxiv.org/pdf/2511.08595v2" target="_blank" rel="noopener noreferrer"
+                >Read the full paper ↗</a
+              >
             </p>
             <p class="summary">
-              How we cut the cost of tree search by finding similar branches early.
+              SSDP sped up tree search by 2.26× across two math benchmarks. What happens when it
+              cuts the wrong branch?
             </p>
           </div>
           <div class="reading">
@@ -51,7 +55,7 @@
                 aria-controls="list"
                 aria-expanded="false"
               >
-                <span>Contents</span><strong>The cost of branching</strong>
+                <span>Contents</span><strong>Three branches, one idea</strong>
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
                   <path
                     d="m3 6 5 5 5-5"
@@ -64,31 +68,358 @@
                 </svg>
               </button>
               <ol id="list">
-                <li><a href="#branches" aria-current="location">The cost of branching</a></li>
+                <li><a href="#branches" aria-current="location">Three branches, one idea</a></li>
                 <li><a href="#ssdp">How SSDP works</a></li>
-                <li><a href="#experiments">Running the experiments</a></li>
+                <li><a href="#experiments">Time and accuracy</a></li>
+                <li><a href="#threshold">Where to set the cutoff</a></li>
+                <li><a href="#one-pair">The missing pair</a></li>
               </ol>
             </nav>
             <div class="copy">
               <section aria-labelledby="branches">
-                <h2 tabindex="-1" id="branches">The cost of branching</h2>
+                <h2 tabindex="-1" id="branches">Three branches, one idea</h2>
                 <p>
-                  A language model that reasons by searching a tree spends most of its time on
-                  branches that never change the answer. Tree of thought is honest about this. It is
-                  also expensive.
+                  Here’s a problem from our appendix. Pick two positive integers <i>x</i> and
+                  <i>y</i> such that <span class="equation">1/x + 1/y = 1/6</span>. What’s the
+                  smallest <em>odd</em> value of <span class="equation">x + y</span> you can get?
+                </p>
+                <p>
+                  Multiply through by 6<i>xy</i> and rearrange to get
+                  <span class="equation">xy − 6x − 6y = 0</span>. Adding 36 to both sides gives us
+                  <span class="equation">(x − 6)(y − 6) = 36</span>. Now we can pick a factor pair
+                  of 36 and add six to each number.
+                </p>
+                <p>
+                  In the tree below, look at nodes 3, 4 and 5. One starts with 1 × 36, another with
+                  2 × 18, and the third with 3 × 12. All three end up listing the same candidates in
+                  a different order.
+                </p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/ssdp/worked-example.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                  >
+                    <img
+                      src="/assets/ssdp/worked-example.png"
+                      width="1936"
+                      height="1014"
+                      alt="Two paths through the example. Nodes 3, 4 and 5 merge into M5. Nodes 7 and 8 merge into M8, which leads to the correct answer at node 11."
+                    />
+                  </a>
+                  <figcaption>
+                    Appendix A.9. The yellow boxes mark the merges. The scores in this example are
+                    hypothetical.
+                  </figcaption>
+                </figure>
+                <p>
+                  Those candidates are (7, 42), (8, 24) and (9, 18). Their sums are 49, 32 and 27.
+                  The smallest odd sum on the list is 27. It’s a perfectly reasonable answer, and
+                  it’s wrong.
+                </p>
+                <p>
+                  We could pay a language model to check all three lists. It would do the same
+                  arithmetic three times and still miss the same pair.
                 </p>
               </section>
               <section aria-labelledby="ssdp">
                 <h2 tabindex="-1" id="ssdp">How SSDP works</h2>
                 <p>
-                  SSDP is a pruning framework I co-authored for that search. The idea is to drop
-                  nodes earlier, before the model has paid to expand them. On mathematical
-                  benchmarks it held answer quality while cutting about 85 to 90 percent of the
-                  nodes. End to end that was roughly a 2.3× speedup.
+                  In a Tree of Thoughts search, a language model writes several possible next steps.
+                  Each step becomes a node in a tree. A second model scores how promising each one
+                  looks, and the search picks which ones to keep working on.
                 </p>
                 <p>
-                  The paper was accepted to the NeurIPS Efficient Reasoning Workshop. Researchers at
-                  Google DeepMind have cited it.
+                  There’s a question the score alone can’t answer.
+                  <em>Are we already trying this somewhere else?</em>
+                </p>
+                <p>
+                  We added a check for repeats to Dynamic Parallel Tree Search (DPTS). We call it
+                  Semantic Similarity-Based Dynamic Pruning, or SSDP. It runs after the model
+                  proposes a batch of next steps and the reward model scores them.
+                </p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/ssdp/sibling-merge.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                  >
+                    <img
+                      src="/assets/ssdp/sibling-merge.png"
+                      width="1396"
+                      height="766"
+                      alt="Six next steps under three parents. A1 and A2 merge, C1 and C2 merge, and B1 and B2 stay separate. Four options remain."
+                      loading="lazy"
+                    />
+                  </a>
+                  <figcaption>
+                    Figure 1b. Six candidates become four. The dotted lines show how similar two
+                    steps are. The scores inside the circles estimate how promising each step is.
+                  </figcaption>
+                </figure>
+                <p>
+                  We compare siblings, meaning steps that come from the same parent. We use a small
+                  model called MiniLM to turn each step into a vector of 384 numbers. We then
+                  measure how closely two vectors line up. That measurement is called cosine
+                  similarity.
+                </p>
+                <p>
+                  In the diagram, A1 and A2 score 0.92 for similarity. That clears our default
+                  cutoff of 0.75, so we group them together. We keep the step with the highest
+                  reward in each group and release the memory used by the others. B1 and B2 both get
+                  to continue.
+                </p>
+                <p>
+                  We’ve already paid to generate A1 and A2. The savings start one level down, when
+                  we only have to generate children for one of them.
+                </p>
+                <details class="ssdp-loop">
+                  <summary>See the search loop</summary>
+                  <figure class="story-media">
+                    <a
+                      href="/assets/ssdp/search-loop.png"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open full-size image"
+                    >
+                      <img
+                        src="/assets/ssdp/search-loop.png"
+                        width="954"
+                        height="857"
+                        alt="The search takes a node from the queue, expands it, scores and merges its children, and returns the surviving candidates to the queue."
+                        loading="lazy"
+                      />
+                    </a>
+                    <figcaption>
+                      Figure 1a. The merge happens before the next batch goes back into the queue.
+                    </figcaption>
+                  </figure>
+                </details>
+              </section>
+              <section aria-labelledby="experiments">
+                <h2 tabindex="-1" id="experiments">Time and accuracy</h2>
+                <p>
+                  We tested four models from the Qwen and Llama families. DPTS is the closest
+                  comparison because it’s the search algorithm we started with. On MATH500, Qwen2.5
+                  1.5B went from 37.4 seconds per problem with DPTS to 19.01 with SSDP. That’s
+                  almost twice as fast for a drop of 0.36 percentage points in accuracy.
+                </p>
+                <p>
+                  On GSM8K, the same model went from 14.7 seconds to 6.43, but accuracy fell by 5.36
+                  percentage points. That’s roughly five more wrong answers for every hundred
+                  questions.
+                </p>
+                <figure class="story-media">
+                  <fieldset class="ssdp-results" aria-label="Choose a benchmark">
+                    <div>
+                      <label
+                        ><input type="radio" name="benchmark" value="math" checked /> MATH500</label
+                      >
+                      <label><input type="radio" name="benchmark" value="gsm" /> GSM8K</label>
+                      <span>DPTS → SSDP</span>
+                    </div>
+                    <table aria-label="MATH500, DPTS to SSDP">
+                      <thead>
+                        <tr>
+                          <th scope="col">Model</th>
+                          <th scope="col">Time (s)</th>
+                          <th scope="col">Accuracy (%)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th scope="row">Qwen 1.5B</th>
+                          <td>37.4 → 19.01</td>
+                          <td>58.6 → 58.24</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Qwen 7B</th>
+                          <td>44.5 → 22.35</td>
+                          <td>76.3 → 75.56</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Llama 3B</th>
+                          <td>39.1 → 15.54</td>
+                          <td>56.8 → 52.47</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Llama 8B</th>
+                          <td>49.8 → 20.37</td>
+                          <td>61.9 → 60.19</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <table aria-label="GSM8K, DPTS to SSDP">
+                      <thead>
+                        <tr>
+                          <th scope="col">Model</th>
+                          <th scope="col">Time (s)</th>
+                          <th scope="col">Accuracy (%)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th scope="row">Qwen 1.5B</th>
+                          <td>14.7 → 6.43</td>
+                          <td>80.9 → 75.54</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Qwen 7B</th>
+                          <td>19.9 → 7.08</td>
+                          <td>89.5 → 87.73</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Llama 3B</th>
+                          <td>9.3 → 4.3</td>
+                          <td>57.8 → 56.52</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Llama 8B</th>
+                          <td>12.8 → 5.67</td>
+                          <td>62.4 → 61.83</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </fieldset>
+                  <figcaption>
+                    <a
+                      href="https://arxiv.org/pdf/2511.08595v2#page=5"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Table 1 ↗</a
+                    >. Average seconds per problem and exact-match accuracy. Each pair goes from
+                    DPTS to SSDP.
+                  </figcaption>
+                </figure>
+                <p>
+                  Across all eight comparisons, SSDP finished faster and accuracy fell by 0.36 to
+                  5.36 percentage points. To get the overall speedup, we summed the eight average
+                  times for each method. Dividing 227.5 seconds by 100.75 gives us
+                  <strong>2.26×</strong>.
+                </p>
+                <p>
+                  <a
+                    href="https://arxiv.org/pdf/2511.08595v2#page=5"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Table 2 ↗</a
+                  >
+                  also reports larger speedups against Best-of-N (5.20×), beam search (5.94×) and
+                  Monte Carlo tree search (7.68×). Those comparisons use published timings from the
+                  DPTS paper.
+                </p>
+                <p>
+                  Where did the time go? For the smaller Qwen model we counted how many steps it
+                  wrote and how many the search actually explored. That distinction matters because
+                  we still have to generate a step before we can decide to drop it.
+                </p>
+                <figure class="story-media">
+                  <table
+                    class="ssdp-counts"
+                    aria-label="Average nodes per problem for Qwen2.5 1.5B, DPTS to SSDP"
+                  >
+                    <thead>
+                      <tr>
+                        <th scope="col">DPTS → SSDP</th>
+                        <th scope="col">Generated</th>
+                        <th scope="col">Explored</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">MATH500</th>
+                        <td>214.4 → 31.1</td>
+                        <td>53.3 → 11.5</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">GSM8K</th>
+                        <td>79.1 → 9.4</td>
+                        <td>19.5 → 4.8</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <figcaption>
+                    <a
+                      href="https://arxiv.org/pdf/2511.08595v2#page=5"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Table 3 ↗</a
+                    >. Average nodes per problem for Qwen2.5 1.5B. We used a 500-question subset of
+                    GSM8K for these counts.
+                  </figcaption>
+                </figure>
+                <p>
+                  On MATH500, that’s 85% fewer candidates generated and 78% fewer nodes explored. On
+                  GSM8K, the reductions were 88% and 75% respectively.
+                </p>
+              </section>
+              <section aria-labelledby="threshold">
+                <h2 tabindex="-1" id="threshold">Where to set the cutoff</h2>
+                <p>
+                  We can make the search cheaper by lowering the similarity cutoff. More steps then
+                  qualify for a merge. How far can we push that before the model starts losing good
+                  answers?
+                </p>
+                <p>
+                  We ran Qwen2.5 1.5B on GSM8K with 21 different cutoffs, from 0 to 1 in steps of
+                  0.05. Each dot below is one setting. You want to be as far up and to the left as
+                  possible.
+                </p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/ssdp/threshold.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                  >
+                    <img
+                      src="/assets/ssdp/threshold.png"
+                      width="1663"
+                      height="1350"
+                      alt="Accuracy versus average inference time. Four red dots mark thresholds 0.35, 0.50, 0.75 and 0.90. The last costs more time and delivers the highest accuracy."
+                      loading="lazy"
+                    />
+                  </a>
+                  <figcaption>
+                    Figure 2, upper left. For each red dot, getting a higher score meant waiting
+                    longer.
+                    <a
+                      href="https://arxiv.org/pdf/2511.08595v2#page=6"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >All four plots ↗</a
+                    >
+                  </figcaption>
+                </figure>
+                <p>
+                  The fastest setting was 0.35. We picked 0.75 as our default. In this separate
+                  test, going from 0.75 to 0.90 bought us about three percentage points of accuracy
+                  for roughly two and a half extra seconds per problem.
+                </p>
+                <p>
+                  A good cutoff for math might be a bad one for code. Take a line of code and change
+                  <code>&lt;</code> to <code>&lt;=</code>. The two lines look almost identical, but
+                  on the boundary they do opposite things.
+                </p>
+              </section>
+              <section aria-labelledby="one-pair">
+                <h2 tabindex="-1" id="one-pair">The missing pair</h2>
+                <p>
+                  Go back to nodes 7 and 8 in the <a href="#branches">first diagram</a>. They both
+                  list (12, 12). Node 7 also suggests (15, 15), which fails the original equation.
+                  Node 8 adds <strong>(10, 15)</strong>.
+                </p>
+                <p>
+                  That last pair is the entire difference. It comes from 4 × 9 and gives us 25. The
+                  closest factors of 36 are 6 and 6, which give the smallest possible sum, 24.
+                  That’s even, so 25 is as good as an odd sum can get.
+                </p>
+                <p>
+                  In the example, the search keeps node 8 and finds the answer. Keep node 7 instead
+                  and you lose the only branch in the diagram that gets it right. That’s the gamble
+                  in merging two steps. The one detail they disagree on might be the one you need.
                 </p>
                 <figure class="story-media">
                   <div class="pictures">
@@ -96,39 +427,29 @@
                       src="/assets/photo-10-neurips.png"
                       width="827"
                       height="1024"
+                      loading="lazy"
                       alt="Two researchers beside the Chopping Trees poster at NeurIPS"
                     />
                   </div>
-                  <figcaption>Our poster at the NeurIPS Efficient Reasoning Workshop.</figcaption>
+                  <figcaption>
+                    Our poster at the NeurIPS 2025 Workshop on Efficient Reasoning.
+                  </figcaption>
                 </figure>
-              </section>
-              <section aria-labelledby="experiments">
-                <h2 tabindex="-1" id="experiments">Running the experiments</h2>
                 <p>
-                  The systems around it were ordinary. LLaMA and Qwen through Hugging Face, jobs on
-                  RunPod, a FastAPI service in front so other people could hit the same setup. The
-                  decision that mattered was which branches the model is allowed to throw away, and
-                  how you know you did not throw away the right one.
-                </p>
-                <p class="links">
+                  I coauthored
                   <a
                     href="https://arxiv.org/abs/2511.08595"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >arXiv</a
+                    >Chopping Trees</a
                   >
-                  <a
-                    href="https://arxiv.org/pdf/2511.08595"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >pdf</a
-                  >
+                  with Joongho Kim, Zarreen Reza and Gabriel Grand. Our
                   <a
                     href="https://github.com/kimjoonghokim/SSDP"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >code</a
-                  >
+                    >code is on GitHub</a
+                  >.
                 </p>
               </section>
             </div>
