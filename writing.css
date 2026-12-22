@@ -584,3 +584,87 @@
     font-size: 12px;
   }
 }
+
+/* Four months at Sequence Holdings */
+.sequence-formula {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px 0.35em;
+  margin: 23px 0;
+  font: clamp(15px, 4.6vw, 18px) / 1.4 Georgia, serif;
+  text-align: center;
+  letter-spacing: normal;
+}
+.sequence-formula[role='math'] {
+  row-gap: 4px;
+  text-wrap: balance;
+}
+.sequence-formula:has(mfrac) {
+  column-gap: 1.6em;
+}
+[data-slug='writing/conversations'] var {
+  font: italic 1.12em Georgia, serif;
+}
+[data-slug='writing/conversations'] code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: normal;
+}
+[data-slug='writing/conversations'] p code {
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.sequence-code {
+  margin: 20px 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  color: var(--body);
+  background: color-mix(in srgb, var(--rule) 25%, var(--paper));
+  font-size: 12.5px;
+}
+.sequence-code figcaption {
+  color: var(--sub);
+  font-weight: 550;
+  border-bottom: 1px solid var(--rule);
+  padding: 7px 14px;
+}
+.sequence-code pre {
+  padding: 14px;
+  overflow-x: auto;
+}
+.sequence-code .string {
+  color: light-dark(#18723a, #8bd99a);
+}
+.sequence-code .keyword {
+  color: light-dark(#8236b8, #cdabff);
+}
+.sequence-code .comment {
+  color: light-dark(#a42365, #ff9ccb);
+}
+.sequence-photos {
+  display: grid;
+  grid-template-columns: 1fr 1.43fr;
+  gap: 10px;
+  align-items: center;
+}
+.takeaways {
+  margin: 16px 0;
+  padding-left: 1.65em;
+  color: var(--body);
+}
+.takeaways li {
+  padding-left: 0.25em;
+}
+.takeaways li + li {
+  margin-top: 12px;
+}
+.takeaways li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  .sequence-photos {
+    display: block;
+  }
+}
