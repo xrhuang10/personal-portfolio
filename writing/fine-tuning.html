@@ -4,11 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Prompting, then fine-tuning · Xirui Huang</title>
-    <meta name="description" content="A note on entity extraction and Gemini fine-tuning at Wisedocs." />
+    <meta
+      name="description"
+      content="A note on entity extraction and Gemini fine-tuning at Wisedocs."
+    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/writing.css" />
+    <script type="module" src="/reading.js"></script>
   </head>
-  <body>
+  <body id="top">
     <header>
       <a class="brand" href="/" aria-label="Xirui Huang, home">
         <img src="/favicon.svg" alt="" /><span>Xirui Huang</span>
@@ -18,49 +24,123 @@
         <a href="/projects.html">Projects</a>
         <a aria-current="page" href="/writing.html">Writing</a>
         <a class="contact" href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <button class="theme" hidden type="button" aria-label="Switch to dark mode"></button>
       </nav>
     </header>
     <main>
-      <div class="post">
+      <div class="post story" data-slug="writing/fine-tuning">
         <a class="back" href="/writing.html">← Writing</a>
-        <article>
-          <h1>Prompting, then fine-tuning</h1>
-          <p class="dateline">September 2025</p>
-          <p>
-            <a href="https://www.wisedocs.ai/" target="_blank" rel="noopener noreferrer">Wisedocs</a>
-            works on OCR scans of medical and insurance PDFs. The useful output is not a better summary.
-            It is a set of fields you can put in a database.
-          </p>
-          <p>
-            For extraction, prompting was enough. Claude, a strict JSON schema, a held-out set. That path
-            landed at 96%. The schema mattered more than the prose around it. If the model can only
-            return the fields you named, you can test it.
-          </p>
-          <p>
-            A second task was a multimodal judgment, and careful prompting plateaued. Fine-tuning Gemini
-            moved inference accuracy to 91%. Before calling that a win I priced it against just sending
-            the same examples to GPT-4 or Claude. A fine-tune that is slightly more accurate and much
-            more expensive is not automatically the right system.
-          </p>
-          <p>
-            Around both of those I kept a prompt store. FastAPI, Postgres, versions, deployed to
-            Kubernetes, with Grafana in front and pytest from end to end. The model change was the
-            visible part. Knowing which prompt was actually in production was the part that kept the
-            number honest.
-          </p>
+        <article aria-labelledby="title">
+          <div class="mast">
+            <h1 id="title">Prompting, then fine-tuning</h1>
+            <p class="dateline">
+              <time datetime="2025-09">September 2025</time><span aria-hidden="true">·</span>1 min
+              read
+            </p>
+            <p class="summary">
+              Two tasks at Wisedocs led me to different answers about when to fine-tune a model.
+            </p>
+          </div>
+          <div class="reading">
+            <nav class="contents" aria-label="Table of contents">
+              <div class="contents-title">Contents</div>
+              <button
+                class="contents-trigger"
+                hidden
+                type="button"
+                aria-controls="list"
+                aria-expanded="false"
+              >
+                <span>Contents</span><strong>Extracting fields from scans</strong>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+                  <path
+                    d="m3 6 5 5 5-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                  />
+                </svg>
+              </button>
+              <ol id="list">
+                <li>
+                  <a href="#extraction" aria-current="location">Extracting fields from scans</a>
+                </li>
+                <li><a href="#fine-tuning">When prompting stalled</a></li>
+                <li><a href="#versions">Tracking prompt versions</a></li>
+              </ol>
+            </nav>
+            <div class="copy">
+              <section aria-labelledby="extraction">
+                <h2 tabindex="-1" id="extraction">Extracting fields from scans</h2>
+                <p>
+                  <a href="https://www.wisedocs.ai/" target="_blank" rel="noopener noreferrer"
+                    >Wisedocs</a
+                  >
+                  works on OCR scans of medical and insurance PDFs. The useful output is not a
+                  better summary. It is a set of fields you can put in a database.
+                </p>
+                <p>
+                  For extraction, prompting was enough. Claude, a strict JSON schema, a held-out
+                  set. That path landed at 96%. The schema mattered more than the prose around it.
+                  If the model can only return the fields you named, you can test it.
+                </p>
+                <figure class="story-media">
+                  <div class="pictures">
+                    <img
+                      src="/assets/photo-09-wisedocs-team.png"
+                      width="1024"
+                      height="768"
+                      alt="The Wisedocs team together around a table"
+                    />
+                  </div>
+                  <figcaption>With the Wisedocs team.</figcaption>
+                </figure>
+              </section>
+              <section aria-labelledby="fine-tuning">
+                <h2 tabindex="-1" id="fine-tuning">When prompting stalled</h2>
+                <p>
+                  A second task was a multimodal judgment, and careful prompting plateaued.
+                  Fine-tuning Gemini moved inference accuracy to 91%. Before calling that a win I
+                  priced it against just sending the same examples to GPT-4 or Claude. A fine-tune
+                  that is slightly more accurate and much more expensive is not automatically the
+                  right system.
+                </p>
+              </section>
+              <section aria-labelledby="versions">
+                <h2 tabindex="-1" id="versions">Tracking prompt versions</h2>
+                <p>
+                  Around both of those I kept a prompt store. FastAPI, Postgres, versions, deployed
+                  to Kubernetes, with Grafana in front and pytest from end to end. The model change
+                  was the visible part. Knowing which prompt was actually in production was the part
+                  that kept the number honest.
+                </p>
+              </section>
+            </div>
+          </div>
         </article>
       </div>
     </main>
-    <footer>
-      <a href="mailto:xrhuang10@gmail.com">xrhuang10@gmail.com</a>
-
-      <nav aria-label="Social links">
-        <a target="_blank" rel="noopener noreferrer" href="https://github.com/xrhuang10">GitHub ↗</a>
-        <a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/xrhuang10">LinkedIn ↗</a>
+    <footer class="article-footer">
+      <nav class="post-links" aria-label="Article navigation">
+        <a href="/writing.html">← All writing</a>
+        <a class="to-top" href="#top">Back to top ↑</a>
+      </nav>
+      <nav aria-label="Contact links">
+        <a href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/xrhuang10"
+          >GitHub ↗</a
+        >
+        <a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/xrhuang10"
+          >LinkedIn ↗</a
+        >
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href="https://scholar.google.com/citations?user=DcIPppQAAAAJ&amp;hl=en">Scholar ↗</a>
+          href="https://scholar.google.com/citations?user=DcIPppQAAAAJ&amp;hl=en"
+          >Scholar ↗</a
+        >
         <a target="_blank" rel="noopener noreferrer" href="https://x.com/xrhuang10">X ↗</a>
       </nav>
     </footer>

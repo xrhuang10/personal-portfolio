@@ -6,9 +6,12 @@
     <title>The battery line · Xirui Huang</title>
     <meta name="description" content="A note on a co-op term at Tesla’s Gigafactory in Austin." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/writing.css" />
+    <script type="module" src="/reading.js"></script>
   </head>
-  <body>
+  <body id="top">
     <header>
       <a class="brand" href="/" aria-label="Xirui Huang, home">
         <img src="/favicon.svg" alt="" /><span>Xirui Huang</span>
@@ -18,50 +21,122 @@
         <a href="/projects.html">Projects</a>
         <a aria-current="page" href="/writing.html">Writing</a>
         <a class="contact" href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <button class="theme" hidden type="button" aria-label="Switch to dark mode"></button>
       </nav>
     </header>
     <main>
-      <div class="post">
+      <div class="post story" data-slug="writing/battery-line">
         <a class="back" href="/writing.html">← Writing</a>
-        <article>
-          <h1>The battery line</h1>
-          <p class="dateline">December 2024</p>
-          <p>
-            Fall 2024 I was at
-            <a href="https://www.tesla.com/" target="_blank" rel="noopener noreferrer">Tesla</a> in
-            Austin, on cell engineering at the Gigafactory, attached to the Cybertruck battery line.
-          </p>
-          <figure class="photos">
-            <img alt="Xirui in a hard hat" src="/assets/photo-06-tesla-gf.png" /><img
-              alt="Xirui with a Cybertruck"
-              src="/assets/photo-07-tesla-team.png"
-            />
-          </figure>
-          <p>
-            Almost none of the job was code. It was getting a high-speed vision upgrade onto a line that
-            does not like to stop. Twenty-plus engineers, a few thousand parts, an install date that was
-            not a suggestion. After it landed, wasted cathode foil was down about 5%. In parallel I ran
-            the bidding for the next round of machine upgrades, on the order of $2.6 million in materials
-            and services.
-          </p>
-          <p>
-            It is the least “AI” thing on this site. It is also the term that made the later ones make
-            sense. A model at 96% still has to land in a system someone is willing to turn on, on a day
-            the line is already behind.
-          </p>
+        <article aria-labelledby="title">
+          <div class="mast">
+            <h1 id="title">The battery line</h1>
+            <p class="dateline">
+              <time datetime="2024-12">December 2024</time><span aria-hidden="true">·</span>1 min
+              read
+            </p>
+            <p class="summary">
+              A vision system upgrade on the Cybertruck line, and the work it took to get it
+              installed.
+            </p>
+          </div>
+          <div class="reading">
+            <nav class="contents" aria-label="Table of contents">
+              <div class="contents-title">Contents</div>
+              <button
+                class="contents-trigger"
+                hidden
+                type="button"
+                aria-controls="list"
+                aria-expanded="false"
+              >
+                <span>Contents</span><strong>At the Gigafactory</strong>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+                  <path
+                    d="m3 6 5 5 5-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                  />
+                </svg>
+              </button>
+              <ol id="list">
+                <li><a href="#austin" aria-current="location">At the Gigafactory</a></li>
+                <li><a href="#inspection">Upgrading the vision system</a></li>
+                <li><a href="#takeaway">What stayed with me</a></li>
+              </ol>
+            </nav>
+            <div class="copy">
+              <section aria-labelledby="austin">
+                <h2 tabindex="-1" id="austin">At the Gigafactory</h2>
+                <p>
+                  Fall 2024 I was at
+                  <a href="https://www.tesla.com/" target="_blank" rel="noopener noreferrer"
+                    >Tesla</a
+                  >
+                  in Austin, on cell engineering at the Gigafactory, attached to the Cybertruck
+                  battery line.
+                </p>
+                <figure class="story-media">
+                  <div class="pictures">
+                    <img
+                      src="/assets/photo-06-tesla-gf.png"
+                      width="768"
+                      height="1024"
+                      alt="Xirui in a hard hat and safety glasses at the Gigafactory"
+                    /><img
+                      src="/assets/photo-07-tesla-team.png"
+                      width="821"
+                      height="973"
+                      alt="Xirui in a high-visibility vest in front of a Cybertruck"
+                    />
+                  </div>
+                  <figcaption>At Tesla’s Gigafactory in Austin, fall 2024.</figcaption>
+                </figure>
+              </section>
+              <section aria-labelledby="inspection">
+                <h2 tabindex="-1" id="inspection">Upgrading the vision system</h2>
+                <p>
+                  Almost none of the job was code. It was getting a high-speed vision upgrade onto a
+                  line that does not like to stop. Twenty-plus engineers, a few thousand parts, an
+                  install date that was not a suggestion. After it landed, wasted cathode foil was
+                  down about 5%. In parallel I ran the bidding for the next round of machine
+                  upgrades, on the order of $2.6 million in materials and services.
+                </p>
+              </section>
+              <section aria-labelledby="takeaway">
+                <h2 tabindex="-1" id="takeaway">What stayed with me</h2>
+                <p>
+                  It is the least “AI” thing on this site. It is also the term that made the later
+                  ones make sense. A model at 96% still has to land in a system someone is willing
+                  to turn on, on a day the line is already behind.
+                </p>
+              </section>
+            </div>
+          </div>
         </article>
       </div>
     </main>
-    <footer>
-      <a href="mailto:xrhuang10@gmail.com">xrhuang10@gmail.com</a>
-
-      <nav aria-label="Social links">
-        <a target="_blank" rel="noopener noreferrer" href="https://github.com/xrhuang10">GitHub ↗</a>
-        <a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/xrhuang10">LinkedIn ↗</a>
+    <footer class="article-footer">
+      <nav class="post-links" aria-label="Article navigation">
+        <a href="/writing.html">← All writing</a>
+        <a class="to-top" href="#top">Back to top ↑</a>
+      </nav>
+      <nav aria-label="Contact links">
+        <a href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/xrhuang10"
+          >GitHub ↗</a
+        >
+        <a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/xrhuang10"
+          >LinkedIn ↗</a
+        >
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href="https://scholar.google.com/citations?user=DcIPppQAAAAJ&amp;hl=en">Scholar ↗</a>
+          href="https://scholar.google.com/citations?user=DcIPppQAAAAJ&amp;hl=en"
+          >Scholar ↗</a
+        >
         <a target="_blank" rel="noopener noreferrer" href="https://x.com/xrhuang10">X ↗</a>
       </nav>
     </footer>
