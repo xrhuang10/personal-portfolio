@@ -1,44 +1,48 @@
-(function () {
-  var key = "theme";
+// Set the theme before the stylesheet loads to avoid a flash on page changes.
+(() => {
+  const preference = matchMedia('(prefers-color-scheme: dark)');
+  let saved;
+  try {
+    saved = localStorage.getItem('theme');
+  } catch {
+    /* Themes still work when storage is unavailable. */
+  }
 
-  function stored() {
-    try {
-      return localStorage.getItem(key);
-    } catch (e) {
-      return null;
+  function apply() {
+    const dark = saved === 'dark' || (saved !== 'light' && preference.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const toggle = document.querySelector('.theme');
+    if (!toggle) return;
+
+    toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    toggle.setAttribute('aria-label', toggle.title);
+    document.dispatchEvent(new Event('themechange'));
+  }
+
+  apply();
+  preference.addEventListener('change', apply);
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'theme' || event.key === null) {
+      saved = event.newValue;
+      apply();
     }
-  }
-
-  function current() {
-    var saved = stored();
-    if (saved === "light" || saved === "dark") return saved;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-
-  function apply(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-  }
-
-  apply(current());
-
-  document.addEventListener("DOMContentLoaded", function () {
-    var btn = document.querySelector(".theme");
-    if (!btn) return;
-
-    function sync() {
-      var dark = document.documentElement.getAttribute("data-theme") === "dark";
-      btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-      btn.setAttribute("aria-pressed", dark ? "true" : "false");
-    }
-
-    sync();
-    btn.addEventListener("click", function () {
-      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    const toggle = document.querySelector('.theme');
+    if (!toggle) return;
+    toggle.innerHTML = `
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3a7 7 0 0 0 11.5 11.5z"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/></svg>`;
+    apply();
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      saved = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       try {
-        localStorage.setItem(key, next);
-      } catch (e) {}
-      apply(next);
-      sync();
+        localStorage.setItem('theme', saved);
+      } catch {
+        /* Keep this page's selection in memory. */
+      }
+      apply();
     });
   });
 })();

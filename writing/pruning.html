@@ -9,9 +9,12 @@
       content="A note on SSDP, a pruning framework for language-model reasoning search."
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/writing.css" />
+    <script type="module" src="/reading.js"></script>
   </head>
-  <body>
+  <body id="top">
     <header>
       <a class="brand" href="/" aria-label="Xirui Huang, home">
         <img src="/favicon.svg" alt="" /><span>Xirui Huang</span>
@@ -21,52 +24,137 @@
         <a href="/projects.html">Projects</a>
         <a aria-current="page" href="/writing.html">Writing</a>
         <a class="contact" href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <button class="theme" hidden type="button" aria-label="Switch to dark mode"></button>
       </nav>
     </header>
     <main>
-      <div class="post">
+      <div class="post story" data-slug="writing/pruning">
         <a class="back" href="/writing.html">← Writing</a>
-        <article>
-          <h1>Pruning the search</h1>
-          <p class="dateline">November 2025</p>
-          <p>
-            A language model that reasons by searching a tree spends most of its time on branches that
-            never change the answer. Tree of thought is honest about this. It is also expensive.
-          </p>
-          <p>
-            SSDP is a pruning framework I co-authored for that search. The idea is to drop nodes earlier,
-            before the model has paid to expand them. On mathematical benchmarks it held answer quality
-            while cutting about 85 to 90 percent of the nodes. End to end that was roughly a 2.3×
-            speedup.
-          </p>
-          <p>
-            The paper was accepted to the NeurIPS Efficient Reasoning Workshop. Researchers at Google
-            DeepMind have cited it.
-          </p>
-          <p>
-            The systems around it were ordinary. LLaMA and Qwen through Hugging Face, jobs on RunPod, a
-            FastAPI service in front so other people could hit the same setup. The decision that mattered
-            was which branches the model is allowed to throw away, and how you know you did not throw
-            away the right one.
-          </p>
-          <p class="links">
-            <a href="https://arxiv.org/abs/2511.08595" target="_blank" rel="noopener noreferrer">arXiv</a>
-            <a href="https://arxiv.org/pdf/2511.08595" target="_blank" rel="noopener noreferrer">pdf</a>
-            <a href="https://github.com/kimjoonghokim/SSDP" target="_blank" rel="noopener noreferrer">code</a>
-          </p>
+        <article aria-labelledby="title">
+          <div class="mast">
+            <h1 id="title">Pruning the search</h1>
+            <p class="dateline">
+              <time datetime="2025-11">November 2025</time><span aria-hidden="true">·</span>1 min
+              read
+            </p>
+            <p class="summary">
+              How we cut the cost of tree search by finding similar branches early.
+            </p>
+          </div>
+          <div class="reading">
+            <nav class="contents" aria-label="Table of contents">
+              <div class="contents-title">Contents</div>
+              <button
+                class="contents-trigger"
+                hidden
+                type="button"
+                aria-controls="list"
+                aria-expanded="false"
+              >
+                <span>Contents</span><strong>The cost of branching</strong>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+                  <path
+                    d="m3 6 5 5 5-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                  />
+                </svg>
+              </button>
+              <ol id="list">
+                <li><a href="#branches" aria-current="location">The cost of branching</a></li>
+                <li><a href="#ssdp">How SSDP works</a></li>
+                <li><a href="#experiments">Running the experiments</a></li>
+              </ol>
+            </nav>
+            <div class="copy">
+              <section aria-labelledby="branches">
+                <h2 tabindex="-1" id="branches">The cost of branching</h2>
+                <p>
+                  A language model that reasons by searching a tree spends most of its time on
+                  branches that never change the answer. Tree of thought is honest about this. It is
+                  also expensive.
+                </p>
+              </section>
+              <section aria-labelledby="ssdp">
+                <h2 tabindex="-1" id="ssdp">How SSDP works</h2>
+                <p>
+                  SSDP is a pruning framework I co-authored for that search. The idea is to drop
+                  nodes earlier, before the model has paid to expand them. On mathematical
+                  benchmarks it held answer quality while cutting about 85 to 90 percent of the
+                  nodes. End to end that was roughly a 2.3× speedup.
+                </p>
+                <p>
+                  The paper was accepted to the NeurIPS Efficient Reasoning Workshop. Researchers at
+                  Google DeepMind have cited it.
+                </p>
+                <figure class="story-media">
+                  <div class="pictures">
+                    <img
+                      src="/assets/photo-10-neurips.png"
+                      width="827"
+                      height="1024"
+                      alt="Two researchers beside the Chopping Trees poster at NeurIPS"
+                    />
+                  </div>
+                  <figcaption>Our poster at the NeurIPS Efficient Reasoning Workshop.</figcaption>
+                </figure>
+              </section>
+              <section aria-labelledby="experiments">
+                <h2 tabindex="-1" id="experiments">Running the experiments</h2>
+                <p>
+                  The systems around it were ordinary. LLaMA and Qwen through Hugging Face, jobs on
+                  RunPod, a FastAPI service in front so other people could hit the same setup. The
+                  decision that mattered was which branches the model is allowed to throw away, and
+                  how you know you did not throw away the right one.
+                </p>
+                <p class="links">
+                  <a
+                    href="https://arxiv.org/abs/2511.08595"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >arXiv</a
+                  >
+                  <a
+                    href="https://arxiv.org/pdf/2511.08595"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >pdf</a
+                  >
+                  <a
+                    href="https://github.com/kimjoonghokim/SSDP"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >code</a
+                  >
+                </p>
+              </section>
+            </div>
+          </div>
         </article>
       </div>
     </main>
-    <footer>
-      <a href="mailto:xrhuang10@gmail.com">xrhuang10@gmail.com</a>
-
-      <nav aria-label="Social links">
-        <a target="_blank" rel="noopener noreferrer" href="https://github.com/xrhuang10">GitHub ↗</a>
-        <a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/xrhuang10">LinkedIn ↗</a>
+    <footer class="article-footer">
+      <nav class="post-links" aria-label="Article navigation">
+        <a href="/writing.html">← All writing</a>
+        <a class="to-top" href="#top">Back to top ↑</a>
+      </nav>
+      <nav aria-label="Contact links">
+        <a href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/xrhuang10"
+          >GitHub ↗</a
+        >
+        <a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/xrhuang10"
+          >LinkedIn ↗</a
+        >
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href="https://scholar.google.com/citations?user=DcIPppQAAAAJ&amp;hl=en">Scholar ↗</a>
+          href="https://scholar.google.com/citations?user=DcIPppQAAAAJ&amp;hl=en"
+          >Scholar ↗</a
+        >
         <a target="_blank" rel="noopener noreferrer" href="https://x.com/xrhuang10">X ↗</a>
       </nav>
     </footer>

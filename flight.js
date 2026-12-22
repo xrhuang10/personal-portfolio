@@ -1,3 +1,4 @@
+import { dissolve, finishTransitions } from './covers.js';
 import { drawScene, drawPruning } from './scenes.js';
 
 const sprite = document.querySelector('[data-scene]');
@@ -40,6 +41,7 @@ function animate(now) {
 }
 
 function updatePlayback() {
+  if (paused || reduced.matches || document.hidden) finishTransitions();
   cancelAnimationFrame(frame);
   const running = !paused && !document.hidden;
   const label = paused ? 'Play motion' : 'Pause motion';
@@ -59,6 +61,7 @@ function updatePlayback() {
 function show(button) {
   if (button === selected) return;
   if (selected) {
+    dissolve(selected, false, !paused && !reduced.matches);
     selected.classList.remove('show');
     selected.setAttribute('aria-pressed', 'false');
   }
@@ -67,12 +70,12 @@ function show(button) {
     button.classList.add('show');
     button.setAttribute('aria-pressed', 'true');
     if (visible(video)) {
-      if (!video.poster) video.poster = '/assets/jevolution-poster.jpg';
       if (video.readyState > 0) video.currentTime = 0;
     }
     if (visible(diagram)) diagramTime = paused ? 4.54 : 1.02;
   }
   draw();
+  if (button) dissolve(button, true, !paused && !reduced.matches);
   updatePlayback();
 }
 
@@ -125,6 +128,7 @@ reduced.addEventListener('change', (event) => {
   } catch {}
   updatePlayback();
 });
+document.addEventListener('themechange', draw);
 document.addEventListener('visibilitychange', updatePlayback);
 
 const observer = new ResizeObserver((entries) => {
@@ -134,5 +138,21 @@ const observer = new ResizeObserver((entries) => {
   }
   draw();
 });
-for (const canvas of document.querySelectorAll('[data-scene], [data-pruning]')) observer.observe(canvas);
+for (const canvas of document.querySelectorAll('[data-scene], [data-pruning]'))
+  observer.observe(canvas);
 updatePlayback();
+
+// The official widget inserts two arrow-only buttons after fetching members.
+const ring = document.querySelector('.webring');
+if (ring) {
+  const labelRing = () => {
+    const [previous, next] = ring.querySelectorAll('button');
+    if (!previous || !next) return;
+    previous.setAttribute('aria-label', 'Previous Waterloo Network member');
+    next.setAttribute('aria-label', 'Next Waterloo Network member');
+    observer.disconnect();
+  };
+  const observer = new MutationObserver(labelRing);
+  observer.observe(ring, { childList: true, subtree: true });
+  labelRing();
+}

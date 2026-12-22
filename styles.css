@@ -141,17 +141,13 @@ p a,
 .links a {
   border-bottom: 1px solid #8e8e8e;
 }
-.hero.projects,
-.hero.writing {
+.hero.projects {
   padding: 27px 0 42px;
 }
 .projects .sprite {
   height: 98px;
   max-width: 322px;
   margin-bottom: 0;
-}
-.writing .sprite {
-  height: 88px;
 }
 .labels {
   margin-bottom: 16px;
@@ -200,8 +196,11 @@ p a,
 }
 .preview {
   opacity: 0;
-  transition: opacity 0.165s ease;
 }
+.cover .dissolve {
+  z-index: 1;
+}
+.dissolving .preview,
 .show .preview {
   opacity: 1;
 }
@@ -289,19 +288,6 @@ article .links {
 article .links {
   display: flex;
   gap: 20px;
-}
-article .photos {
-  display: flex;
-  gap: 12px;
-  margin: 22px 0 25px;
-}
-.photos img {
-  width: calc(50% - 6px);
-  height: clamp(135px, 29vw, 197px);
-  object-fit: cover;
-}
-.photos img + img {
-  object-position: 50% 34%;
 }
 article .record {
   width: 100%;
@@ -402,8 +388,7 @@ footer {
     display: none;
   }
   .hero,
-  .hero.projects,
-  .hero.writing {
+  .hero.projects {
     padding: 14px 0 38px;
   }
   .hero h1 {
@@ -421,9 +406,6 @@ footer {
   }
   .projects .sprite {
     height: 82px;
-  }
-  .writing .sprite {
-    height: 76px;
   }
   .hero p {
     font-size: 15px;
@@ -512,11 +494,6 @@ footer {
     grid-row: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .preview {
-    transition: none;
-  }
-}
 
 .cover video,
 .record video {
@@ -567,5 +544,150 @@ button:focus-visible {
   .sprite,
   .record:has(canvas) {
     display: none;
+  }
+}
+
+.theme {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  margin-inline: -12px;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme svg {
+  grid-area: 1 / 1;
+  width: 21px;
+  height: 21px;
+  pointer-events: none;
+}
+.theme .icon-sun,
+[data-theme='dark'] .theme .icon-moon {
+  opacity: 0;
+  transform: rotate(-40deg) scale(0.55);
+}
+[data-theme='dark'] .theme .icon-sun {
+  opacity: 1;
+  transform: none;
+}
+.theme:focus-visible {
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme svg {
+    transition:
+      opacity 0.16s ease,
+      transform 0.24s ease;
+  }
+  .theme:active svg {
+    scale: 0.88;
+  }
+}
+@media (min-width: 373px) and (max-width: 399px) {
+  header nav {
+    gap: 13px;
+  }
+}
+@media (max-width: 348px) {
+  header nav {
+    gap: 14px;
+  }
+}
+html[data-theme='dark'] {
+  color-scheme: dark;
+  background: #101114;
+  --accent: #88a2ff;
+}
+[data-theme='dark'] body {
+  color: #f1f2f5;
+}
+[data-theme='dark'] .brand img {
+  filter: invert(1);
+}
+[data-theme='dark'] :is(header, footer, .notes, .notes a) {
+  border-color: #313237;
+}
+[data-theme='dark'] :is(.card p, .notes span, article .tools, article .links) {
+  color: #b6b7bf;
+}
+[data-theme='dark'] :is(.notes time, .dateline, #pause) {
+  color: #a0a1ac;
+}
+[data-theme='dark'] p a {
+  border-color: #737680;
+}
+[data-theme='dark'] :is(a, button):hover,
+[data-theme='dark'] .notes a:hover h2,
+[data-theme='dark'] #pause:hover {
+  color: var(--accent);
+}
+[data-theme='dark'] header nav a[aria-current='page']::after {
+  background: var(--accent);
+}
+[data-theme='dark'] :focus-visible,
+[data-theme='dark'] .cover:has(button:focus-visible) {
+  outline-color: var(--accent);
+}
+[data-theme='dark'] .cover {
+  background: #1b1c20;
+}
+[data-theme='dark'] .cover .art {
+  filter: brightness(0.87);
+}
+
+.webring {
+  position: relative;
+  width: 104px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.webring .ring-home {
+  position: absolute;
+  inset: 2px 36px;
+}
+.webring:has(.uwaterloo-webring-wrapper) .ring-home {
+  display: none;
+}
+.webring #uwaterloo-webring {
+  gap: 0 !important;
+}
+.webring #uwaterloo-webring button {
+  width: 34px;
+  height: 36px;
+  font-size: 18px !important;
+}
+.webring #uwaterloo-webring img {
+  width: 32px !important;
+  height: 32px !important;
+}
+[data-theme='dark'] .webring {
+  filter: invert(1);
+}
+@media (max-width: 760px) {
+  footer:has(.webring) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 4px;
+  }
+  footer:has(.webring) nav {
+    grid-column: 1/-1;
+    justify-content: start;
+  }
+  footer:has(.webring) #pause {
+    justify-self: start;
+  }
+  .webring {
+    grid-area: 1/2;
+    margin-right: -6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .webring :is(button, a) {
+    transition: none !important;
+    transform: none !important;
   }
 }

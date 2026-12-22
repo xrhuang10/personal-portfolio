@@ -6,9 +6,12 @@
     <title>Forty thousand conversations · Xirui Huang</title>
     <meta name="description" content="A note on clustering client conversations at Sequence." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/writing.css" />
+    <script type="module" src="/reading.js"></script>
   </head>
-  <body>
+  <body id="top">
     <header>
       <a class="brand" href="/" aria-label="Xirui Huang, home">
         <img src="/favicon.svg" alt="" /><span>Xirui Huang</span>
@@ -18,50 +21,127 @@
         <a href="/projects.html">Projects</a>
         <a aria-current="page" href="/writing.html">Writing</a>
         <a class="contact" href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <button class="theme" hidden type="button" aria-label="Switch to dark mode"></button>
       </nav>
     </header>
     <main>
-      <div class="post">
+      <div class="post story" data-slug="writing/conversations">
         <a class="back" href="/writing.html">← Writing</a>
-        <article>
-          <h1>Forty thousand conversations</h1>
-          <p class="dateline">April 2026</p>
-          <p>
-            At
-            <a href="https://seqholdings.com/" target="_blank" rel="noopener noreferrer">Sequence</a> I
-            was embedded with a portfolio company that lives inside client chat. Reading one thread tells
-            you what happened that day. It does not tell you which kinds of threads keep breaking.
-          </p>
-          <p>
-            I embedded the conversations and clustered them with HDBSCAN, on the order of 40,000 threads,
-            running through Trigger.dev and Databricks. The clusters became a map: workflows that repeat,
-            and workflows that fail often enough to deserve a template. Alerts went to Slack. A
-            leaderboard made it obvious which clients were hitting the same wall.
-          </p>
-          <p>
-            On top of that I built a template generator. Multimodal input, multi-turn refinement, tools
-            through LangChain. Most of the team ended up using it. The templates product itself became a
-            small marketplace after that: folders, sharing, suggestions, shipped behind a flag so nothing
-            had to go down.
-          </p>
-          <p>
-            The quieter half was the user directory. Three sources of truth, sync across environments,
-            four services moved without a downtime window. Clustering is useless if the people who need a
-            cluster cannot find it.
-          </p>
+        <article aria-labelledby="title">
+          <div class="mast">
+            <h1 id="title">Forty thousand conversations</h1>
+            <p class="dateline">
+              <time datetime="2026-04">April 2026</time><span aria-hidden="true">·</span>1 min read
+            </p>
+            <p class="summary">
+              How I used recurring patterns in client chats to find workflows worth turning into
+              templates.
+            </p>
+          </div>
+          <div class="reading">
+            <nav class="contents" aria-label="Table of contents">
+              <div class="contents-title">Contents</div>
+              <button
+                class="contents-trigger"
+                hidden
+                type="button"
+                aria-controls="list"
+                aria-expanded="false"
+              >
+                <span>Contents</span><strong>What one thread misses</strong>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+                  <path
+                    d="m3 6 5 5 5-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                  />
+                </svg>
+              </button>
+              <ol id="list">
+                <li><a href="#threads" aria-current="location">What one thread misses</a></li>
+                <li><a href="#clusters">Clustering the conversations</a></li>
+                <li><a href="#templates">From clusters to templates</a></li>
+                <li><a href="#directory">The user directory</a></li>
+              </ol>
+            </nav>
+            <div class="copy">
+              <section aria-labelledby="threads">
+                <h2 tabindex="-1" id="threads">What one thread misses</h2>
+                <p>
+                  At
+                  <a href="https://seqholdings.com/" target="_blank" rel="noopener noreferrer"
+                    >Sequence</a
+                  >
+                  I was embedded with a portfolio company that lives inside client chat. Reading one
+                  thread tells you what happened that day. It does not tell you which kinds of
+                  threads keep breaking.
+                </p>
+                <figure class="story-media">
+                  <div class="pictures">
+                    <img
+                      src="/assets/exp-sequence-3.png"
+                      width="1024"
+                      height="555"
+                      alt="Sunset through the windows of the Sequence office"
+                    />
+                  </div>
+                  <figcaption>The Sequence office at dusk.</figcaption>
+                </figure>
+              </section>
+              <section aria-labelledby="clusters">
+                <h2 tabindex="-1" id="clusters">Clustering the conversations</h2>
+                <p>
+                  I embedded the conversations and clustered them with HDBSCAN, on the order of
+                  40,000 threads, running through Trigger.dev and Databricks. The clusters became a
+                  map: workflows that repeat, and workflows that fail often enough to deserve a
+                  template. Alerts went to Slack. A leaderboard made it obvious which clients were
+                  hitting the same wall.
+                </p>
+              </section>
+              <section aria-labelledby="templates">
+                <h2 tabindex="-1" id="templates">From clusters to templates</h2>
+                <p>
+                  On top of that I built a template generator. Multimodal input, multi-turn
+                  refinement, tools through LangChain. Most of the team ended up using it. The
+                  templates product itself became a small marketplace after that: folders, sharing,
+                  suggestions, shipped behind a flag so nothing had to go down.
+                </p>
+              </section>
+              <section aria-labelledby="directory">
+                <h2 tabindex="-1" id="directory">The user directory</h2>
+                <p>
+                  The quieter half was the user directory. Three sources of truth, sync across
+                  environments, four services moved without a downtime window. Clustering is useless
+                  if the people who need a cluster cannot find it.
+                </p>
+              </section>
+            </div>
+          </div>
         </article>
       </div>
     </main>
-    <footer>
-      <a href="mailto:xrhuang10@gmail.com">xrhuang10@gmail.com</a>
-
-      <nav aria-label="Social links">
-        <a target="_blank" rel="noopener noreferrer" href="https://github.com/xrhuang10">GitHub ↗</a>
-        <a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/xrhuang10">LinkedIn ↗</a>
+    <footer class="article-footer">
+      <nav class="post-links" aria-label="Article navigation">
+        <a href="/writing.html">← All writing</a>
+        <a class="to-top" href="#top">Back to top ↑</a>
+      </nav>
+      <nav aria-label="Contact links">
+        <a href="mailto:xrhuang10@gmail.com">Email ↗</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/xrhuang10"
+          >GitHub ↗</a
+        >
+        <a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/xrhuang10"
+          >LinkedIn ↗</a
+        >
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href="https://scholar.google.com/citations?user=DcIPppQAAAAJ&amp;hl=en">Scholar ↗</a>
+          href="https://scholar.google.com/citations?user=DcIPppQAAAAJ&amp;hl=en"
+          >Scholar ↗</a
+        >
         <a target="_blank" rel="noopener noreferrer" href="https://x.com/xrhuang10">X ↗</a>
       </nav>
     </footer>

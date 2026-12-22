@@ -13,11 +13,20 @@ function setup(c, w, h) {
   return x;
 }
 
+// Render the same marks twice, once for the print and once for their fade times.
+// The timing pass never consumes the random sequence that positions the marks.
+const fadeTimes = new WeakMap();
+const grays = Array.from({ length: 256 }, (_, n) => 'rgb(' + n + ',' + n + ',' + n + ')');
+function makeTimingBrush() {
+  const random = randseed(467);
+  return () => grays[Math.floor(random() * 256)];
+}
+
 // Build a layered landscape, then apply an ordered monochrome dither.
-function grove(el) {
+function grove(el, target, timing) {
   let w = el.offsetWidth,
     h = el.offsetHeight,
-    c = setup(el, w, h),
+    c = setup(target, w, h),
     n = Math.round(w / 1.2),
     m = Math.round((n * h) / w);
   const r = randseed(1567),
@@ -26,6 +35,18 @@ function grove(el) {
   g.height = m;
   const a = g.getContext('2d'),
     pi = Math.PI;
+  if (timing) {
+    const values = a.createImageData(n, m);
+    const random = randseed(467);
+    for (let i = 0; i < values.data.length; i += 4) {
+      values.data[i] = Math.floor(random() * 256);
+      values.data[i + 3] = 255;
+    }
+    a.putImageData(values, 0, 0);
+    c.imageSmoothingEnabled = false;
+    c.drawImage(g, 0, 0, w, h);
+    return;
+  }
   function fill(v) {
     a.fillStyle = 'rgb(' + v + ' ' + v + ' ' + v + ')';
   }
@@ -150,15 +171,15 @@ function grove(el) {
 }
 
 // Stack a series of slices for the medical imaging cover.
-function scan(el) {
-  const b = '#111';
-  const v = setup(el, 520, 365);
+function scan(target, timing) {
+  const b = timing ? grays[123] : '#111';
+  const v = setup(target, 520, 365);
   v.scale(1, 365 / 255);
   v.fillStyle = b;
   v.fillRect(0, 0, 520, 255);
   for (let i = 0; i < 520; i += 6)
     for (let j = 0; j < 255; j += 6) {
-      v.fillStyle = '#565656';
+      v.fillStyle = timing ? timing() : '#565656';
       v.fillRect(i, j, 0.95, 0.95);
     }
   for (let j = 0; j < 15; j++) {
@@ -170,9 +191,9 @@ function scan(el) {
     p.bezierCurveTo(a + 62, u + 52, a + 31, u + 78, a - 4, u + 72);
     p.bezierCurveTo(a - 43, u + 65, a - 66, u + 38, a - 65, u - 7);
     p.bezierCurveTo(a - 64, u - 40, a - 38, u - 71, a, u - 72);
-    v.fillStyle = '#101010bb';
+    v.fillStyle = timing ? '#737373bb' : '#101010bb';
     v.fill(p);
-    v.strokeStyle = j === 7 ? '#fff' : '#fff';
+    v.strokeStyle = timing ? grays[158] : '#fff';
     v.lineWidth = j === 7 ? 3.5 : 1.5;
     v.stroke(p);
     v.save();
@@ -184,17 +205,21 @@ function scan(el) {
           Math.abs(Math.sin(k / 9 + Math.sin(h * 0.081)) * Math.cos(h / 11)) +
           Math.cos((h * h + k * k) ** 0.5 * 0.12) * 0.5;
         let s = scale * 1.5 + 0.6;
-        if (s > 0.66) v.fillRect(a + k, u + h, s, s);
+        if (s > 0.66) {
+          if (timing) v.fillStyle = timing();
+          v.fillRect(a + k, u + h, s, s);
+        }
       }
     v.restore();
   }
 }
-function drawCover(el) {
-  if (el.dataset.kind === 'scan') return scan(el);
-  if (el.dataset.kind === 'grove') return grove(el);
+function drawCover(el, target = el) {
+  const timing = target === el ? null : makeTimingBrush();
+  if (el.dataset.kind === 'scan') return scan(target, timing);
+  if (el.dataset.kind === 'grove') return grove(el, target, timing);
   const w = el.offsetWidth,
     h = el.offsetHeight;
-  const c = setup(el, w, h),
+  const c = setup(target, w, h),
     kind = el.dataset.kind;
   const r = randseed(88);
   const W = 500,
@@ -202,7 +227,7 @@ function drawCover(el) {
     pi = Math.PI,
     T = 2 * pi;
   c.scale(w / W, w / W);
-  c.fillStyle = '#f5f5f5';
+  c.fillStyle = timing ? grays[128] : '#f5f5f5';
   c.fillRect(0, 0, W, H);
   let sz = Math.round(W / (Math.max(w, 380) / 1.68));
   sz = Math.max(1.11, sz);
@@ -210,17 +235,21 @@ function drawCover(el) {
     for (let j = 0; j <= H / d; j++) {
       for (let i = 0; i < W / d; i++) {
         let a = i * d,
-          b = j * d,
-          m = fn(a, b);
-        let s = Math.min(1, Math.max(0, m + 0.15 * (r() - 0.5)));
-        let threshold =
-          [
-            [0, 8, 2, 10],
-            [12, 4, 14, 6],
-            [3, 11, 1, 9],
-            [15, 7, 13, 5],
-          ][j % 4][i % 4] / 16;
-        c.fillStyle = threshold + 0.02 < s ? '#0e0f10' : '#fafaf9';
+          b = j * d;
+        if (timing) {
+          c.fillStyle = timing();
+        } else {
+          let m = fn(a, b);
+          let s = Math.min(1, Math.max(0, m + 0.15 * (r() - 0.5)));
+          let threshold =
+            [
+              [0, 8, 2, 10],
+              [12, 4, 14, 6],
+              [3, 11, 1, 9],
+              [15, 7, 13, 5],
+            ][j % 4][i % 4] / 16;
+          c.fillStyle = threshold + 0.02 < s ? '#0e0f10' : '#fafaf9';
+        }
         c.fillRect(a, b, d + 0.31, d + 0.31);
       }
     }
@@ -229,7 +258,8 @@ function drawCover(el) {
     screen((a, b) => {
       let u = (a - 250) / W,
         v = (b - H / 2) / H;
-      let m = Math.sin(u * 7 + 1.7 * v) + Math.cos(v * 5.3 - u * 4.45) + 0.32 * Math.cos(12 * u + 5 * v);
+      let m =
+        Math.sin(u * 7 + 1.7 * v) + Math.cos(v * 5.3 - u * 4.45) + 0.32 * Math.cos(12 * u + 5 * v);
       let z = Math.cos(m * 3.5 + 2 * v - 0.5);
       return 0.48 + 0.51 * z + 0.1 * Math.sin(24 * m);
     }, 1.88);
@@ -240,9 +270,13 @@ function drawCover(el) {
     function ellipse(x, y, a, b, color, st = '#111', wt = 1.15) {
       c.beginPath();
       c.ellipse(x, y, a, b, 0, 0, T);
-      c.fillStyle = color;
+      c.fillStyle = timing
+        ? color.startsWith('#1') || color === '#000'
+          ? grays[108]
+          : grays[144]
+        : color;
       c.fill();
-      c.strokeStyle = st;
+      c.strokeStyle = timing ? grays[108] : st;
       c.lineWidth = wt;
       c.stroke();
     }
@@ -253,14 +287,18 @@ function drawCover(el) {
           ht = 74;
         if (b < -(H * 0.7 + 190) || b > H * 0.7 + 180 || Math.abs(a) > 530) continue;
         let k = 45;
-        c.fillStyle = '#0b0b0c';
+        c.fillStyle = timing ? grays[108] : '#0b0b0c';
         c.fillRect(a - k, b, 2 * k, ht);
         ellipse(a, b + ht, k, 26, '#101010');
         for (let d = -44; d <= 44; d += 1.52) {
           let z = Math.sqrt(1 - Math.pow(d / 45, 2)) * 26;
           let shade = 0.06 + 0.75 * Math.pow(0.5 + 0.5 * Math.cos(d * 0.13 + 2), 3);
           c.fillStyle = '#fff';
-          for (let f = 0; f < ht; f += 1.9) if (r() < shade) c.fillRect(a + d, b + z + f, 1.25, 1.68);
+          for (let f = 0; f < ht; f += 1.9)
+            if (r() < shade) {
+              if (timing) c.fillStyle = timing();
+              c.fillRect(a + d, b + z + f, 1.25, 1.68);
+            }
         }
         ellipse(a, b, k, 25.5, '#f5f5f1', '#090909', 1.5);
         ellipse(a, b, 41, 23, '#fff');
@@ -271,12 +309,13 @@ function drawCover(el) {
         for (let p = 0; p < 123; p++) {
           let t = (p / 123) * T;
           c.fillStyle = '#777';
+          if (timing) c.fillStyle = timing();
           c.fillRect(a + Math.cos(t) * 39, b + Math.sin(t) * 21, 1, 1);
         }
       }
     c.restore();
   } else if (kind === 'dots') {
-    c.fillStyle = '#0d0d0e';
+    c.fillStyle = timing ? grays[110] : '#0d0d0e';
     c.fillRect(0, 0, W, H);
     for (let j = 0; j < 230; j++)
       for (let i = 0; i < 295; i++) {
@@ -290,13 +329,14 @@ function drawCover(el) {
         let y = 0.5 + 0.39 * Math.sin(t) * Math.sin(b * 3.14) + b * 0.6 - 0.3 + z * 0.15;
         let x = a * 560 - 30 + Math.cos(z * 2.4) * 22;
         let d = 0.45 + 0.92 * Math.pow(0.5 + 0.5 * Math.cos(b * 9 + a * 7), 2);
-        c.fillStyle = '#fff';
+        c.fillStyle = timing ? timing() : '#fff';
         c.fillRect(x, y * H, d, d);
       }
   } else if (kind === 'knot') {
     // Depth buffer for a shaded tube following a trefoil knot.
-    let grid = 1.85,
-      N = Math.ceil(W / grid),
+    let grid = 1.85;
+    if (timing) return screen(null, grid);
+    let N = Math.ceil(W / grid),
       M = Math.ceil(H / grid),
       map = new Float32Array(N * M).fill(-999),
       br = new Float32Array(N * M),
@@ -329,10 +369,99 @@ function drawCover(el) {
   }
 }
 
+function mapMarks(el) {
+  const target = document.createElement('canvas');
+  drawCover(el, target);
+  const { width, height } = target;
+  const data = target.getContext('2d').getImageData(0, 0, width, height).data;
+  const times = new Uint8Array(width * height);
+  for (let i = 0; i < times.length; i++) times[i] = data[i * 4];
+  fadeTimes.set(el, times);
+  return times;
+}
+
 // Repaint only when the available size changes, never on an animation frame.
 const covers = new ResizeObserver((entries) => {
   for (const { target } of entries) {
-    if (target.clientWidth && target.clientHeight) drawCover(target);
+    if (!target.clientWidth || !target.clientHeight) continue;
+    if (target.dataset.kind === 'scan' && fadeTimes.has(target)) continue;
+    if (
+      target.width === target.clientWidth * 3 &&
+      target.height === target.clientHeight * 3 &&
+      fadeTimes.has(target)
+    )
+      continue;
+    drawCover(target);
+    fadeTimes.delete(target);
+    const warm = () => {
+      if (!fadeTimes.has(target) && target.clientWidth && target.clientHeight) mapMarks(target);
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    if (window.requestIdleCallback) requestIdleCallback(warm);
+    else setTimeout(warm, 16);
   }
 });
 for (const canvas of document.querySelectorAll('[data-kind]')) covers.observe(canvas);
+
+// Fade the print itself. Each pixel gets its timing from the mark that drew it.
+const transitions = new Map();
+export function dissolve(button, reveal, enabled) {
+  const old = transitions.get(button);
+  if (old) return old.reverse(reveal);
+  if (!enabled) return;
+  const cover = button.closest('.cover');
+  const print = cover.querySelector('[data-kind]');
+  if (!print.clientWidth || !print.clientHeight) return;
+  if (print.width === 300 && print.height === 150) drawCover(print);
+  const overlay = document.createElement('canvas');
+  overlay.className = 'art dissolve';
+  overlay.setAttribute('aria-hidden', 'true');
+  const ctx = overlay.getContext('2d');
+  const opacity = new Uint8ClampedArray(256);
+  let times, image, previous, frame;
+  let progress = reveal ? 0 : 1;
+  const finish = () => {
+    cancelAnimationFrame(frame);
+    button.classList.remove('dissolving');
+    overlay.remove();
+    transitions.delete(button);
+  };
+  function render() {
+    const map = fadeTimes.get(print) || mapMarks(print);
+    if (times !== map) {
+      times = map;
+      overlay.width = print.width;
+      overlay.height = print.height;
+      image = print.getContext('2d').getImageData(0, 0, print.width, print.height);
+    }
+    for (let n = 0; n < 256; n++) {
+      const a = Math.max(0, Math.min(1, (progress - (0.46 * n) / 255) / 0.54));
+      opacity[n] = 255 * (1 - a * a * (3 - 2 * a));
+    }
+    const data = image.data;
+    for (let i = 0; i < times.length; i++) data[i * 4 + 3] = opacity[times[i]];
+    ctx.putImageData(image, 0, 0);
+  }
+  function step(now) {
+    progress += Math.max(0, now - previous) / (reveal ? 540 : -320);
+    previous = now;
+    if ((reveal && progress >= 1) || (!reveal && progress <= 0)) return finish();
+    render();
+    frame = requestAnimationFrame(step);
+  }
+  render();
+  cover.append(overlay);
+  button.classList.add('dissolving');
+  transitions.set(button, {
+    reverse(next) {
+      reveal = next;
+    },
+    finish,
+  });
+  previous = performance.now();
+  frame = requestAnimationFrame(step);
+}
+
+export function finishTransitions() {
+  for (const transition of transitions.values()) transition.finish();
+}

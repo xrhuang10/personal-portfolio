@@ -1,7 +1,6 @@
-const ink = '#121315',
-  white = '#fff',
-  blue = '#244bfa',
-  tau = Math.PI * 2;
+const tau = Math.PI * 2;
+const day = { ink: '#121315', white: '#fff', blue: '#244bfa' };
+const night = { ink: '#f1f2f5', white: '#101114', blue: '#7696ff' };
 const ease = (t) => 0.5 - 0.5 * Math.cos(Math.max(0, Math.min(t, 1)) * Math.PI),
   p = (t, start, end) => ease((t - start) / (end - start)),
   lerp = (u, v, t) => u + (v - u) * t;
@@ -48,7 +47,7 @@ const machine = [
   ' KK  KKWKK      KKWKK KKK  ',
   'KKK   KKK        KKK   KK  ',
 ];
-const zamboni = (x, w, h, time) => {
+const zamboni = (x, w, h, time, { ink, white, blue }) => {
   let phase = (time / 5.9 + 0.34) % 2,
     s = phase % 1,
     fwd = phase < 1,
@@ -91,18 +90,24 @@ const zamboni = (x, w, h, time) => {
   for (let i = 0; i < 7; i++) {
     let t = (time * 2.45 + i / 7) % 1;
     x.globalAlpha = 1 - t;
-    rect(x, 24 + 6 * t, 15 - 5 * Math.sin(t * 3.14) * (0.5 + i * 0.08), 1, 1, i % 2 ? blue : '#91b2ee');
+    rect(
+      x,
+      24 + 6 * t,
+      15 - 5 * Math.sin(t * 3.14) * (0.5 + i * 0.08),
+      1,
+      1,
+      i % 2 ? blue : '#91b2ee',
+    );
   }
   x.restore();
 };
-const paperPlane = (x, w, h, time) => {
-  let compact = w < 500,
-    span = Math.min(w - 56, 650),
+const paperPlane = (x, w, h, time, { ink, white, blue }) => {
+  let span = Math.max(0, w - 27),
     speed = 7.6;
   const path = (q) => {
     let t = q * tau;
     let xx = w / 2 + span * 0.48 * Math.sin(t),
-      yy = h * 0.5 + Math.sin(t * 2) * h * 0.32;
+      yy = h * 0.5 + Math.sin(t * 2) * h * 0.215;
     return [xx, yy];
   };
   let q = (time / speed + 0.039) % 1;
@@ -123,7 +128,7 @@ const paperPlane = (x, w, h, time) => {
     [A, B] = path(q + 0.0002);
   x.translate(a, b);
   x.rotate(Math.atan2(B - b, A - a));
-  let sc = compact ? 0.83 : 1;
+  let sc = w < 170 ? 0.51 : 0.57;
   x.scale(sc, sc);
   poly(
     x,
@@ -164,7 +169,7 @@ const paperPlane = (x, w, h, time) => {
   );
   x.restore();
 };
-const assembly = (x, w, h, time) => {
+const assembly = (x, w, h, time, { ink, white, blue }) => {
   x.save();
   x.translate(w / 2, h - 1);
   let scale = Math.min(0.96, (h - 2) / 118, w / 320);
@@ -201,7 +206,7 @@ const assembly = (x, w, h, time) => {
   else block(target, -13);
   if (a > 1.16 && k < 2) block(lerp(36, 77, p(a, 1.16, 2.32)), -13);
   if (k === 2 && a > 1.66) {
-    x.fillStyle = '#ffffff';
+    x.fillStyle = white;
     x.fillRect(209, -32, 82, 19);
     for (let j = 0; j < 3; j++) {
       let xx = 223 + j * 24 + p(a, 1.66, 2.4) * 105;
@@ -252,7 +257,8 @@ export function drawScene(canvas, time) {
   ctx.save();
   ctx.scale(2, 2);
   ctx.clearRect(0, 0, width, height);
-  scenes[canvas.dataset.scene](ctx, width, height, time);
+  const colors = document.documentElement.dataset.theme === 'dark' ? night : day;
+  scenes[canvas.dataset.scene](ctx, width, height, time, colors);
   ctx.restore();
 }
 // Animate the worked tree from Figure 1b of arXiv:2511.08595.
