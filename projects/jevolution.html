@@ -6,7 +6,7 @@
     <title>Jevolution · Xirui Huang</title>
     <meta
       name="description"
-      content="A predator-prey world where each animal decides for itself. First place at TypeSafe AI’s Jev hackathon."
+      content="Jevolution is a predator-prey simulation for studying how AI agents communicate. First place at TypeSafe AI’s Jev hackathon."
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/theme.js"></script>
@@ -31,7 +31,16 @@
         <a class="back" href="/projects">← Projects</a>
         <article>
           <h1>Jevolution</h1>
-          <p class="dateline">First place, TypeSafe AI Jev hackathon</p>
+          <p class="dateline">
+            1st place, Jev hackathon ·
+            <a href="https://arxiv.org/pdf/2610.14449" target="_blank" rel="noopener noreferrer"
+              >Read paper ↗</a
+            >
+          </p>
+          <p>
+            A rabbit spots a wolf and warns the others. By the time they decide where to run, the
+            wolf may have moved. In Jevolution, the world keeps moving while each AI agent thinks.
+          </p>
           <div class="record">
             <video
               muted
@@ -43,26 +52,31 @@
               poster="/assets/jevolution-poster.jpg"></video>
           </div>
           <p>
-            A spatial predator-prey habitat where each rabbit and wolf decides for itself. Built with
-            Nikhil Hooda and Utkarsh Gupta. First place at TypeSafe AI’s first Jev hackathon, from 55
-            teams, and $4,000 in Cognition Devin credits.
+            I built Jevolution with Nikhil Hooda and Utkarsh Gupta. We took first place out of 55
+            teams at TypeSafe AI’s first Jev hackathon and won $4,000 in Cognition Devin credits.
           </p>
           <p>
-            The world keeps moving while a model is still deciding. Animals see only what is nearby,
-            spend energy, and rabbits can leave a short signal. Offspring inherit a few traits. The model
-            weights stay fixed. The paper separates the world, the scheduler, the controller, and the
-            record, so a run can be replayed and a claim checked. Across six paired habitats, turning
-            signals on did not resolve whether more rabbits survive.
+            Each agent sees only what’s nearby and spends energy to act. Offspring inherit a
+            few traits while the model weights stay fixed. We logged what each agent saw, which
+            moves it could make, and what happened when its decision came back.
+          </p>
+          <p>
+            In
+            <a href="https://arxiv.org/abs/2610.14449" target="_blank" rel="noopener noreferrer"
+              >our paper</a
+            >, we tested whether rabbits benefit from signaling to each other. We ran each of
+            six habitats twice, once with signals on and once with them off. Across those 12 runs,
+            we couldn’t tell whether signaling raised or lowered the average number of rabbits.
           </p>
           <p class="tools">TypeScript · Jev · Claude</p>
           <p class="links">
-            <a href="https://jevolution.world/" target="_blank" rel="noopener noreferrer">site</a>
-            <a href="https://arxiv.org/abs/2610.14449" target="_blank" rel="noopener noreferrer">arXiv</a>
-            <a href="https://arxiv.org/pdf/2610.14449" target="_blank" rel="noopener noreferrer">pdf</a>
+            <a href="https://jevolution.world/" target="_blank" rel="noopener noreferrer"
+              >Project site ↗</a
+            >
             <a
               href="https://github.com/utkarshg20-org/jevolution"
               target="_blank"
-              rel="noopener noreferrer">code</a>
+              rel="noopener noreferrer">View code ↗</a>
           </p>
         </article>
       </div>

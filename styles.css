@@ -289,6 +289,16 @@ article .links {
   display: flex;
   gap: 20px;
 }
+article .project-diagram {
+  display: block;
+  margin-bottom: 20px;
+  cursor: zoom-in;
+}
+article .project-diagram img {
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
 article .slack-demo {
   display: block;
   width: 100%;
