@@ -6,13 +6,11 @@
     <title>Slack Code channels · Xirui Huang</title>
     <meta
       name="description"
-      content="My work on CodeRabbit’s Slack integration, illustrated with a fictional pickup hockey app."
+      content="My work on CodeRabbit’s integration with Slack Code channels."
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
-    <link rel="stylesheet" href="/pickup.css" />
-    <script type="module" src="/pickup.js"></script>
   </head>
   <body>
     <header>
@@ -42,84 +40,25 @@
             I helped build CodeRabbit’s integration with Slack Code channels. I worked on how a team
             turns a thread into a shared plan and reviews the code changes together.
           </p>
-          <p>
-            Say you join a channel halfway through a task. You can see what someone asked for, what
-            the agent changed and why the team settled on that version.
-          </p>
-          <figure class="walkthrough">
-            <div class="steps" role="group" aria-label="Pickup hockey example" hidden>
-              <button type="button" aria-controls="thread" aria-pressed="true">Thread</button>
-              <button type="button" aria-controls="patch" aria-pressed="false">Code</button>
-              <button type="button" aria-controls="result" aria-pressed="false">Try it</button>
-            </div>
-            <div class="stage">
-              <div id="thread" class="step">
-                <div class="chat">
-                  <div>
-                    <span aria-hidden="true">J</span>
-                    <div>
-                      <b>Jo</b> <time>6:41 pm</time>
-                      <p>Do we still need a goalie on Friday? I keep scrolling up to check.</p>
-                    </div>
-                  </div>
-                  <div>
-                    <span aria-hidden="true">X</span>
-                    <div>
-                      <b>Xirui</b> <time>6:42 pm</time>
-                      <p>
-                        Let’s put it on the game card. Add a button to take the spot and reopen it
-                        if I drop out.
-                      </p>
-                    </div>
-                  </div>
-                  <div>
-                    <span aria-hidden="true">A</span>
-                    <div>
-                      <b>Agent</b> <time>6:43 pm</time>
-                      <p>The button is in. Here’s how the status changes when you tap it.</p>
-                    </div>
-                  </div>
-                  <button type="button" class="next" data-step="patch" hidden>
-                    Review the change →
-                  </button>
-                </div>
-              </div>
-              <div id="patch" class="step" hidden>
-                <div class="patch">
-                  <div class="file">pickup.js <span>+2 &nbsp; −1</span></div>
-                  <!-- prettier-ignore -->
-                  <pre><code><span>  function status(inNet) {</span>
-<span class="minus">-   return 'Goalie needed'</span>
-<span class="plus">+   return inNet ? 'You’re in net'</span>
-<span class="plus">+                : 'Goalie needed'</span>
-<span>  }</span></code></pre>
-                  <button type="button" class="next" data-step="result">Try the change →</button>
-                </div>
-              </div>
-              <div id="result" class="step" hidden>
-                <div class="pickup">
-                  <span class="outdoor" aria-hidden="true"><span class="netminder"></span></span>
-                  <div class="game-row">
-                    <div>
-                      Friday pickup<small
-                        >8 pm · <span id="roster" aria-live="polite">Goalie needed</span></small
-                      >
-                    </div>
-                    <button type="button" class="play">Play in net</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <figcaption>A fictional thread and a working demo I made for this page.</figcaption>
-          </figure>
+          <video
+            class="slack-demo"
+            width="1460"
+            height="1000"
+            controls
+            playsinline
+            muted
+            preload="none"
+            poster="/assets/slack-code.jpg"
+            src="/assets/slack-code.mp4"
+            aria-label="Slack’s demo of teammates reviewing a dark mode fix with an agent in a code channel"
+          ></video>
           <p class="links">
-            <a
-              href="https://www.coderabbit.ai/blog/introducing-collaborative-coding"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Product walkthrough ↗</a
+            <a href="https://slack.com/features/code-channels" target="_blank" rel="noopener noreferrer"
+              >Video by Slack ↗</a
             >
-            <a href="/writing/goalie">Read the note →</a>
+            <a href="https://www.youtube.com/watch?v=deof04aP9to" target="_blank" rel="noopener noreferrer"
+              >CodeRabbit demo ↗</a
+            >
           </p>
         </article>
       </div>

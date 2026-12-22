@@ -289,6 +289,12 @@ article .links {
   display: flex;
   gap: 20px;
 }
+article .slack-demo {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 20px;
+}
 article .record {
   width: 100%;
   aspect-ratio: 4/3;
@@ -499,6 +505,11 @@ footer {
 .record video {
   object-fit: cover;
   object-position: center top;
+}
+.cover .slack-code {
+  object-fit: contain;
+  object-position: center;
+  background: #3f0e40;
 }
 .cover img.preview,
 .record img {

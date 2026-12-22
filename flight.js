@@ -3,7 +3,7 @@ import { drawScene, drawPruning } from './scenes.js';
 
 const sprite = document.querySelector('[data-scene]');
 const diagram = document.querySelector('[data-pruning]');
-const video = document.querySelector('video');
+const videos = document.querySelectorAll('video');
 const pause = document.querySelector('#pause');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = reduced.matches;
@@ -47,9 +47,9 @@ function updatePlayback() {
   const label = paused ? 'Play motion' : 'Pause motion';
   pause.textContent = label;
   pause.setAttribute('aria-label', label);
-  if (video) {
+  for (const video of videos) {
     if (running && visible(video)) {
-      // If autoplay is blocked, keep the simulation still visible.
+      // Keep the poster visible if autoplay is blocked.
       video.play().catch(() => {});
     } else {
       video.pause();
@@ -69,9 +69,8 @@ function show(button) {
   if (button) {
     button.classList.add('show');
     button.setAttribute('aria-pressed', 'true');
-    if (visible(video)) {
-      if (video.readyState > 0) video.currentTime = 0;
-    }
+    const video = button.querySelector('video');
+    if (video?.readyState > 0) video.currentTime = 0;
     if (visible(diagram)) diagramTime = paused ? 4.54 : 1.02;
   }
   draw();
