@@ -87,3 +87,22 @@ window.addEventListener('hashchange', followScroll);
 window.addEventListener('resize', measure);
 new ResizeObserver(measure).observe(document.body);
 measure();
+
+// The first font swap can move a deep-linked heading after the browser starts scrolling.
+const landing = heads.find((head) => head.id === location.hash.slice(1));
+if (landing && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+  // Do not race a native smooth scroll while the text is still reflowing.
+  document.documentElement.style.scrollBehavior = 'auto';
+  const pending = new AbortController();
+  for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
+    window.addEventListener(event, () => pending.abort(), { passive: true, signal: pending.signal });
+  }
+  document.fonts.ready.then(() => {
+    document.documentElement.style.removeProperty('scroll-behavior');
+    if (pending.signal.aborted) return;
+    pending.abort();
+    if (location.hash !== '#' + landing.id) return;
+    measure();
+    landing.scrollIntoView({ behavior: 'instant' });
+  });
+}
