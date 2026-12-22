@@ -3,8 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Forty thousand conversations · Xirui Huang</title>
-    <meta name="description" content="A note on clustering client conversations at Sequence." />
+    <title>Four months at Sequence Holdings · Xirui Huang</title>
+    <meta
+      name="description"
+      content="I built a way to share AI agent templates, then mined 40,000 conversations to figure out which ones people needed."
+    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles.css" />
@@ -29,13 +32,13 @@
         <a class="back" href="/writing">← Writing</a>
         <article aria-labelledby="title">
           <div class="mast">
-            <h1 id="title">Forty thousand conversations</h1>
+            <h1 id="title">Four months at Sequence Holdings</h1>
             <p class="dateline">
-              <time datetime="2026-04">April 2026</time><span aria-hidden="true">·</span>1 min read
+              <time datetime="2026-11">November 2026</time><span aria-hidden="true">·</span>17 min read
             </p>
             <p class="summary">
-              How I used recurring patterns in client chats to find workflows worth turning into
-              templates.
+              I built a way to share AI agent templates, then mined 40,000 conversations to figure
+              out which ones people needed.
             </p>
           </div>
           <div class="reading">
@@ -48,7 +51,7 @@
                 aria-controls="list"
                 aria-expanded="false"
               >
-                <span>Contents</span><strong>What one thread misses</strong>
+                <span>Contents</span><strong>Setting the scene</strong>
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
                   <path
                     d="m3 6 5 5 5-5"
@@ -61,62 +64,642 @@
                 </svg>
               </button>
               <ol id="list">
-                <li><a href="#threads" aria-current="location">What one thread misses</a></li>
-                <li><a href="#clusters">Clustering the conversations</a></li>
-                <li><a href="#templates">From clusters to templates</a></li>
-                <li><a href="#directory">The user directory</a></li>
+                <li><a href="#setting-the-scene" aria-current="location">Setting the scene</a></li>
+                <li><a href="#templates">Project 1: Agent templates</a></li>
+                <li class="subheading"><a href="#permissions">Sharing and permissions</a></li>
+                <li class="subheading"><a href="#live-editing">Live editing</a></li>
+                <li class="subheading"><a href="#marketplace">The marketplace</a></li>
+                <li>
+                  <a href="#workflow-mining"
+                    >Project 2: Workflow mining with embedding clustering</a
+                  >
+                </li>
+                <li class="subheading"><a href="#data">Getting the data somewhere useful</a></li>
+                <li class="subheading"><a href="#clusters">Clustering</a></li>
+                <li class="subheading"><a href="#databricks">Moving to Databricks</a></li>
+                <li class="subheading"><a href="#naming-clusters">Naming the clusters</a></li>
+                <li class="subheading">
+                  <a href="#updating-clusters">Keeping clusters up to date</a>
+                </li>
+                <li class="subheading"><a href="#findings">What it found</a></li>
+                <li><a href="#outside-the-office">Outside the office</a></li>
+                <li><a href="#takeaways">Takeaways</a></li>
               </ol>
             </nav>
             <div class="copy">
-              <section aria-labelledby="threads">
-                <h2 tabindex="-1" id="threads">What one thread misses</h2>
+              <section aria-labelledby="setting-the-scene">
+                <h2 tabindex="-1" id="setting-the-scene">Setting the scene</h2>
                 <p>
-                  At
+                  In early 2026, I spent four months interning at
                   <a href="https://seqholdings.com/" target="_blank" rel="noopener noreferrer"
-                    >Sequence</a
+                    >Sequence Holdings</a
                   >
-                  I was embedded with a portfolio company that lives inside client chat. Reading one
-                  thread tells you what happened that day. It does not tell you which kinds of
-                  threads keep breaking.
+                  in New York. When I joined, the whole team was eight people. By the time I left,
+                  it was over fifteen. A team that small doesn’t have time to hand you a spec, so I
+                  ended up owning projects end to end, planning them, building them, and shipping
+                  them to production, sometimes entirely on my own. Outside of side projects I’d
+                  never worked like that before, and it ended up being one of the most
+                  transformative stretches of my life.
                 </p>
-                <figure class="story-media">
-                  <div class="pictures">
-                    <img
-                      src="/assets/exp-sequence-3.png"
-                      width="1024"
-                      height="555"
-                      alt="Sunset through the windows of the Sequence office"
-                    />
-                  </div>
-                  <figcaption>The Sequence office at dusk.</figcaption>
-                </figure>
-              </section>
-              <section aria-labelledby="clusters">
-                <h2 tabindex="-1" id="clusters">Clustering the conversations</h2>
                 <p>
-                  I embedded the conversations and clustered them with HDBSCAN, on the order of
-                  40,000 threads, running through Trigger.dev and Databricks. The clusters became a
-                  map: workflows that repeat, and workflows that fail often enough to deserve a
-                  template. Alerts went to Slack. A leaderboard made it obvious which clients were
-                  hitting the same wall.
+                  For context, Sequence is a permanent holding company that buys companies and
+                  builds AI and engineering into the core of how they operate. Engineers sit with
+                  each company’s management team and rebuild workflows around what AI makes possible
+                  now. It’s not a roll-up looking to flip companies in a few years. There’s no fund
+                  clock and no exit to manage toward, so the goal is to actually change how each
+                  business works and make AI part of its culture. Kinda like private equity
+                  <em>(or as we liked to say it, if Palantir and Blackstone had a child lol)</em>.
                 </p>
+                <p>
+                  Here’s why I think the model is smart. Most AI startups sell a layer on top of the
+                  models, so every new model launch is a threat to them, and one good release from
+                  OpenAI can make a product obsolete overnight.
+                  <em>So long, “Cursor for Excel”.</em> Sequence is on the other side of that. It
+                  owns the businesses, the customers, and the domain knowledge (how work actually
+                  moves through a bank or an accounting team), and the models are just an input.
+                  When the models get better, the holdings get better.
+                </p>
+                <p>
+                  What makes it compound is <strong>Atlas</strong>, the platform that runs across
+                  every Sequence company. Each business gets customer-facing tools built
+                  specifically for it, but underneath them is a shared ontology, basically a common
+                  model of the things a business runs on (customers, accounts, transactions) and how
+                  they relate to each other. The tailored layer changes from company to company, but
+                  the ontology carries over, so every acquisition extends it and the next one starts
+                  further ahead than the last.
+                </p>
+                <p>Below are the two projects I spent most of my time on.</p>
               </section>
               <section aria-labelledby="templates">
-                <h2 tabindex="-1" id="templates">From clusters to templates</h2>
+                <h2 tabindex="-1" id="templates">Project 1: Agent templates</h2>
                 <p>
-                  On top of that I built a template generator. Multimodal input, multi-turn
-                  refinement, tools through LangChain. Most of the team ended up using it. The
-                  templates product itself became a small marketplace after that: folders, sharing,
-                  suggestions, shipped behind a flag so nothing had to go down.
+                  The first thing we put in front of the portfolio company was a chatbot. Most
+                  people using it at the portco had never worked with an AI agent before, so they’d
+                  type the same long prompts over and over, and they didn’t really know how to get
+                  it to pull in documents or call tools. Templates fix that. A template bundles
+                  everything an agent needs for a job (a prompt, the tools it can call through MCP
+                  servers, and attached files), so you set it up once and just run it. We already
+                  had basic templates when I joined, so my job was to make them collaborative so
+                  that more people would actually use them.
+                </p>
+                <p>
+                  Collaboration mattered because templates spread through people. An AI champion in
+                  one department builds a workflow and hands it to their whole team, or a power user
+                  writes a prompt and everyone keeps asking them for it. However, sharing brought on
+                  two major questions: Who’s allowed to use a template if it calls tools not
+                  everyone has access to? And what happens when two people edit the same one at the
+                  same time?
+                </p>
+                <h3 tabindex="-1" id="permissions">Sharing and permissions</h3>
+                <p>
+                  Sharing on its own wasn’t that hard. What made it tricky is that a template isn’t
+                  just text. It can call tools through MCP servers, and different employees had
+                  access to different resources, so sharing a template really means sharing what it
+                  can do.
+                </p>
+                <p>
+                  I based the sharing model on Google Drive, since everyone already knows how that
+                  UX works; after all, <em>“God gave you eyes, plagiarize”</em> (shoutout Michael
+                  Lee). Every template belongs to a workspace, and workspaces can be shared with
+                  viewer, editor, or admin roles. You can also share a single template directly with
+                  a person, with its own role, or by link, which defaults to viewer and can be
+                  bumped to editor but never admin. That means one person can reach the same
+                  template through several paths with different roles. If workspace A is shared with
+                  you as a viewer, but someone also shares one of its templates with you directly as
+                  an editor, which wins? I gave each role a level (viewer 1, editor 2, admin 3) and
+                  took the highest across every grant you hold, so in that case you’re an editor.
+                </p>
+                <p>
+                  Another problem is that Drive only ever asks whether you can see the file. I
+                  needed to also ask whether you can actually <em>use what’s inside it</em>. A
+                  template built on core banking software like Jack Henry is useless (or worse) to
+                  someone without Jack Henry access. So access ended up being two checks:
+                </p>
+                <div
+                  class="sequence-formula"
+                  role="math"
+                  aria-label="Can use the template if there is a workspace, direct, link or marketplace grant, and all required tools are granted."
+                >
+                  <span>canUse =</span>
+                  <span>(workspace ∨ direct ∨ link ∨ marketplace)</span>
+                  <span>∧ (toolsRequired ⊆ toolsGranted)</span>
+                </div>
+                <p>
+                  The left half is basically Drive, where any one of the three grants lets you see
+                  the template. The right half is the new part: every tool the template calls has to
+                  be in the set of tools you’ve been granted.
+                </p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/sequence/permissions.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                  >
+                    <img
+                      loading="lazy"
+                      src="/assets/sequence/permissions.png"
+                      width="1317"
+                      height="467"
+                      alt="Workspace viewer, direct editor and link viewer grants resolve to editor. The tool check then decides whether the template can run."
+                    />
+                  </a>
+                </figure>
+                <p>
+                  If you could see a template but failed the tool check, it showed up greyed out and
+                  locked instead of disappearing. I liked this UX better than hiding it, because
+                  otherwise you’d hear about a teammate’s great workflow, go looking for it, and
+                  have no idea why it wasn’t there. Greyed out at least tells you it exists and that
+                  you need to ask for access. I added a “filter by” section too that lets users
+                  filter for accessible templates only.
+                </p>
+                <p>
+                  One edge case I had to think about was link sharing. For example, you share a
+                  template by link and then make it private later. Anyone who already has the link
+                  shouldn’t still get in. I went with the simplest solution that works: each
+                  template has a link-sharing flag, and the server checks that flag on every request
+                  instead of trusting the link. Turn it off for X template and every old link
+                  pointing to X throws errors. The downside is you can’t revoke one link at a time,
+                  and if you turn sharing back on, all the old links work again. For internal-use
+                  templates, I was fine with that.
+                </p>
+                <p>
+                  <strong>RAG</strong> was another awkward case. Retrieval ran against a vector
+                  database that was permission-aware too, so each person could only pull documents
+                  they had access to. The tool check doesn’t catch this, because a template using
+                  RAG doesn’t declare which documents it needs. It’s just a normal prompt. So two
+                  people could run the exact same template and get different answers, because
+                  retrieval searched a different set of vectors under the hood for each of them.
+                  There’s no error toast; the answer is just worse for whoever has less access. I
+                  never tackled this, but it was a known limitation…
+                </p>
+                <h3 tabindex="-1" id="live-editing">Live editing</h3>
+                <p>
+                  Two people can open and edit the same template at the same time. Without any
+                  coordination you get the classic lost-update problem, where both people load the
+                  same version, both make changes, and whoever saves second silently wipes out the
+                  first person’s work. Nobody gets an error, so nobody even knows it happened.
+                </p>
+                <p>
+                  I solved this with a lock stored on the template document in MongoDB. When someone
+                  starts editing, the backend records who has the lock and when they got it, and any
+                  other edit gets rejected with an error instead of overwriting.
+                </p>
+                <p>
+                  Grabbing the lock has to happen in <strong>one atomic step</strong>. If you check
+                  “is it unlocked?” in one query and write “it’s mine” in another, two people can
+                  both pass the check in the tiny gap between them, and now both think they own it.
+                  MongoDB can do the check and the write as a single atomic update. It looked
+                  something like this:
+                </p>
+                <figure class="sequence-code">
+                  <figcaption id="lock-example">Python</figcaption>
+                  <pre
+                    tabindex="0"
+                    aria-labelledby="lock-example"
+                  ><code>lock = db.templates.find_one_and_update(
+    {
+        <span class="string">"_id"</span>: template_id,
+        <span class="string">"$or"</span>: [
+            {<span class="string">"lockedBy"</span>: <span class="keyword">None</span>},
+            {<span class="string">"lockedAt"</span>: {<span class="string">"$lt"</span>: datetime.now(timezone.utc) - LOCK_TTL}},
+        ],
+    },
+    {<span class="string">"$set"</span>: {<span class="string">"lockedBy"</span>: user_id, <span class="string">"lockedAt"</span>: datetime.now(timezone.utc)}},
+)
+<span class="comment"># None means someone else holds a live lock, so reject the edit</span></code></pre>
+                </figure>
+                <p>
+                  The second condition in that filter is there because locks have their own failure
+                  mode. If whoever holds the lock closes their tab, loses wifi, or their laptop
+                  dies, they never release it, and the template is stuck forever. The server has no
+                  way to tell someone who crashed apart from someone who’s just slow, so the lock
+                  expires after a fixed time-to-live (<code>LOCK_TTL</code> variable as seen above)
+                  instead.
+                </p>
+                <p>
+                  I also considered websockets, so everyone viewing a template would see edits
+                  appear in real time. I decided against it. If you’re halfway through reading a
+                  template, you don’t want it changing under you. Viewers just got the latest
+                  version the next time they opened it.
+                </p>
+                <p>
+                  I chose to not merge edits automatically (like Google Docs or Figma). Merging
+                  works well for free-form text, where lots of people are typing at once. A template
+                  is structured configuration: a prompt, a list of tools, some files. We can’t just
+                  merge two people’s conflicting tool lists, it kinda defeats the whole point.
+                </p>
+                <h3 tabindex="-1" id="marketplace">The marketplace</h3>
+                <p>
+                  Templates could also be published to a company-wide marketplace, where people
+                  could like them, bookmark them, and browse by trending or most liked. I also made
+                  a “suggested for you” section.
+                </p>
+                <p>
+                  Every template had an embedding based purely on its content, what it actually says
+                  and does. To build a profile for a user, I averaged the embeddings of the
+                  templates they used most, then ranked every other template by
+                  <strong>cosine similarity</strong> to that average:
+                </p>
+                <div class="sequence-formula">
+                  <math display="block">
+                    <mi>u</mi><mo>=</mo>
+                    <mfrac
+                      ><mn>1</mn
+                      ><mrow
+                        ><mo>|</mo><msub><mi>T</mi><mi>u</mi></msub
+                        ><mo>|</mo></mrow
+                      ></mfrac
+                    >
+                    <munder
+                      ><mo>∑</mo
+                      ><mrow
+                        ><mi>t</mi><mo>∈</mo><msub><mi>T</mi><mi>u</mi></msub></mrow
+                      ></munder
+                    >
+                    <msub><mi>e</mi><mi>t</mi></msub>
+                  </math>
+                  <math display="block">
+                    <mi>sim</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo> <mi>cos</mi><mo>(</mo
+                    ><mi>u</mi><mo>,</mo><msub><mi>e</mi><mi>t</mi></msub
+                    ><mo>)</mo>
+                  </math>
+                </div>
+                <p>
+                  Here <var>T<sub>u</sub></var> is the set of templates the user uses most, and
+                  <var>e<sub>t</sub></var> is template <var>t</var>’s embedding. I filtered out
+                  anything they had already saved, created, or had shared with them, so the
+                  suggestions were always new.
+                </p>
+                <p>
+                  Similarity alone missed some obvious signals, though, so I layered heuristic
+                  boosts on top. A template ranked higher if it belonged to the user’s department,
+                  if its creator was in the same department, or if it lived in a workspace the user
+                  was part of. I set the weights by hand based on what seemed reasonable, and left
+                  before I got to tune them against real usage. The result was that someone in
+                  accounting would see templates that worked like the ones they already used and
+                  came from people near them in the org, without anyone tagging anything by hand.
+                </p>
+                <p>
+                  Publishing a template to the marketplace made it public, so anyone could see it as
+                  a viewer without a workspace, direct, or link grant. In effect, the marketplace
+                  was a fourth way in, and the tool check still applied, so a public template you
+                  lacked the tools for still showed up greyed out. Unpublishing worked like turning
+                  off a link: anyone who only had the template through the marketplace lost it,
+                  while people with their own workspace or direct access kept theirs.
                 </p>
               </section>
-              <section aria-labelledby="directory">
-                <h2 tabindex="-1" id="directory">The user directory</h2>
+              <section aria-labelledby="workflow-mining">
+                <h2 tabindex="-1" id="workflow-mining">
+                  Project 2: Workflow mining with embedding clustering
+                </h2>
                 <p>
-                  The quieter half was the user directory. Three sources of truth, sync across
-                  environments, four services moved without a downtime window. Clustering is useless
-                  if the people who need a cluster cannot find it.
+                  Templates only help if they package something people actually do over and over,
+                  and it turns out people are pretty bad at describing their own workflows when you
+                  ask them. But they’d already shown us in
+                  <strong>more than 40,000 conversations</strong> with our agents. So I built a
+                  workflow mining pipeline that clusters conversation embeddings to find the
+                  recurring workflows in that data, which told us what to turn into templates and
+                  what needed a custom solution.
                 </p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/sequence/pipeline.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                  >
+                    <img
+                      loading="lazy"
+                      src="/assets/sequence/pipeline.png"
+                      width="1372"
+                      height="432"
+                      alt="Datastream and a one-time backfill copy MongoDB conversations to BigQuery. Trigger.dev starts a nightly Databricks job to embed, cluster and name workflows. The results go back to BigQuery for the internal UI."
+                    />
+                  </a>
+                </figure>
+                <h3 tabindex="-1" id="data">Getting the data somewhere useful</h3>
+                <p>
+                  Conversations lived in MongoDB, which was also our production database. Running
+                  heavy analytical queries against it would slow the app down for everyone, and
+                  Mongo isn’t built for scanning tens of thousands of documents at once anyway. That
+                  kind of work belongs in BigQuery, Google’s data warehouse.
+                </p>
+                <p>
+                  When I joined, there was already a Datastream pipeline feeding MongoDB into
+                  BigQuery using <strong>change data capture</strong>. Instead of repeatedly
+                  querying Mongo for new data, it reads the database’s own log of changes and
+                  streams each new write into BigQuery as it happens. But it only covered
+                  conversations from after it was set up, so everything older was missing. I
+                  backfilled the historical conversations myself, and from then on everything
+                  downstream (the clustering and the internal UI that showed the results) read from
+                  BigQuery and never touched production.
+                </p>
+                <p>
+                  Running a backfill while a live stream is also writing has an obvious risk: a
+                  conversation written mid-backfill could get copied twice, or not at all. Not at
+                  all wasn’t an issue, since the stream was already running and would catch anything
+                  new. Twice was handled by having the backfill write by document ID, so a duplicate
+                  just overwrote itself with the same data. I still did a few dry runs and ran the
+                  real thing over a weekend, but correctness didn’t depend on the timing.
+                </p>
+                <h3 tabindex="-1" id="clusters">Clustering</h3>
+                <p>
+                  For each conversation, I embedded the first message using an OpenAI embedding
+                  model, because the first one is usually where someone says what they actually
+                  want, so it’s the cleanest signal of the workflow behind it.
+                </p>
+                <p>
+                  OpenAI embeddings are directly normalized to length 1, which turns out to be
+                  convenient. For unit vectors, straight-line distance and cosine similarity
+                  contained the same information,
+                </p>
+                <div class="sequence-formula">
+                  <math display="block">
+                    <msup
+                      ><mrow><mo>‖</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo>‖</mo></mrow
+                      ><mn>2</mn></msup
+                    >
+                    <mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><mo>·</mo><mi>cos</mi><mo>(</mo
+                    ><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo>
+                  </math>
+                </div>
+                <p>
+                  so clustering by ordinary distance groups messages by meaning, the same way cosine
+                  similarity would.
+                </p>
+                <p>
+                  For the clustering itself I used <strong>HDBSCAN</strong> instead of k-means.
+                  K-means makes you choose the number of clusters up front, and I had no idea how
+                  many recurring workflows were hiding in 40,000 conversations. It also forces every
+                  point into some cluster, so random one-off questions get jammed into groups where
+                  they don’t belong.
+                </p>
+                <p>
+                  HDBSCAN gets around both of those by thinking about density. For each point, it
+                  looks at how far away its <var>k</var>-th nearest neighbor is, which is called the
+                  <em>core distance</em>. Points in crowded regions have small core distances, and
+                  isolated points have big ones. It then swaps ordinary distance for this:
+                </p>
+                <div class="sequence-formula">
+                  <math display="block">
+                    <msub><mi>d</mi><mi>mreach</mi></msub
+                    ><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo><mo>=</mo>
+                  </math>
+                  <math display="block">
+                    <mi>max</mi><mo>{</mo> <msub><mi>core</mi><mi>k</mi></msub
+                    ><mo>(</mo><mi>a</mi><mo>)</mo><mo>,</mo> <msub><mi>core</mi><mi>k</mi></msub
+                    ><mo>(</mo><mi>b</mi><mo>)</mo><mo>,</mo> <mi>d</mi><mo>(</mo><mi>a</mi
+                    ><mo>,</mo><mi>b</mi><mo>)</mo><mo>}</mo>
+                  </math>
+                </div>
+                <p>
+                  Two points in a dense region keep their normal distance, but anything involving an
+                  isolated point gets pushed far away. From there, HDBSCAN builds a whole hierarchy
+                  of clusters across every density level and keeps the ones that stay stable over
+                  the widest range, and anything that never settles into a stable cluster gets
+                  labeled as noise. That’s pretty much what real usage looks like: a handful of
+                  workflows people repeat constantly, plus a long tail of one-offs. The repeated
+                  clustered points were what we cared about (we could build templates for them!)
+                </p>
+                <p>
+                  I made the parameters configurable instead of hardcoding them. The parameters
+                  lived in the internal UI, next to a “Recompute” button that kicked off the
+                  Databricks job with whatever values were set. Different settings told different
+                  stories, so being able to try a new combination without touching code made it easy
+                  to explore. There were three. <code>Min_cluster_size</code> is the smallest group
+                  of conversations that counts as a workflow. <code>min_samples</code> is the
+                  <var>k</var> in the core distance above, so it controls how strict the clustering
+                  is; turn it up and a conversation needs more close neighbors to belong anywhere,
+                  so more of them end up as noise. The third was a distance threshold (<code
+                    >cluster_selection_epsilon</code
+                  >
+                  in the HDBSCAN library) that merges clusters closer together than it, so the same
+                  workflow phrased two slightly different ways doesn’t get split in two.
+                </p>
+                <h3 tabindex="-1" id="databricks">Moving to Databricks</h3>
+                <p>
+                  My first version ran the embedding and clustering job on Cloud Run. It crashed,
+                  and because our entire product was also hosted on Cloud Run, it took the whole
+                  staging environment down with it 😬. I moved the job to Databricks, which runs
+                  jobs on their own dedicated clusters with Apache Spark built in. Now if the job
+                  crashed, it would only take itself down.
+                </p>
+                <h3 tabindex="-1" id="naming-clusters">Naming the clusters</h3>
+                <p>
+                  A cluster is just a group of vectors, which means nothing to someone reading the
+                  results. To label each one, I averaged its members’ embeddings to get a
+                  <em>centroid</em>, then picked the real message closest to it.
+                </p>
+                <p>
+                  I didn’t use the centroid directly because HDBSCAN clusters can be weirdly shaped,
+                  and the average of a weird shape can land somewhere no actual message is. Grabbing
+                  the nearest real message guarantees you get a concrete example. A lightweight
+                  model then named the cluster from that message. Naming is an easy task, so a small
+                  model was plenty and kept costs down. I then built an internal UI to visualize the
+                  clusters, and seeing them laid out made the differences obvious. Some clusters
+                  were tight and compact, and others were loose and spread out.
+                </p>
+                <h3 tabindex="-1" id="updating-clusters">Keeping clusters up to date</h3>
+                <p>
+                  New conversations kept coming in, and HDBSCAN isn’t incremental. You can’t add one
+                  point to an existing result; you have to rerun everything, which is expensive and,
+                  more annoyingly, not stable.
+                </p>
+                <p>
+                  Say you have two workflows, A and B, that are distinct but close together. A new
+                  conversation that lands between them can act as a bridge. HDBSCAN builds clusters
+                  by connecting nearby points, so once there’s a dense path from A to B, they can
+                  merge into one cluster on the next run, and a single new message ends up reshaping
+                  everything around it. Cluster IDs also aren’t guaranteed to stay the same between
+                  runs, so “cluster 7” today might be a totally different workflow tomorrow.
+                </p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/sequence/clusters.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                  >
+                    <img
+                      loading="lazy"
+                      src="/assets/sequence/clusters.png"
+                      width="1470"
+                      height="576"
+                      alt="Before the next run, A and B form separate clusters. New points bridge the gap and connect them into one cluster."
+                    />
+                  </a>
+                </figure>
+                <p>
+                  I didn’t try to make it incremental. Instead, the full clustering reran from
+                  scratch: every night at 2am EST as a cron job on Trigger.dev, and on demand
+                  whenever someone hit Recompute in the UI. At 40,000 conversations, recomputing
+                  everything was cheap, and it meant the clusters always reflected all of the data
+                  rather than a patched-together approximation. The tradeoff was that clusters could
+                  shift between runs, so two workflows might show up separately one day and merged
+                  the next.
+                </p>
+                <h3 tabindex="-1" id="findings">What it found</h3>
+                <p>
+                  The pipeline found <strong>over 50 recurring workflows</strong>. Some were what
+                  you’d expect, and some were not; many portco employees were asking for daily Bible
+                  verses. It is Georgia after all :)
+                </p>
+                <p>
+                  And then the templates started messing with the data. Once they caught on, the
+                  clusters around them got very tight because every template run starts with the
+                  exact same prompt, and the pipeline was treating those runs like normal
+                  conversations. Therefore, each template showed up as a compact cluster of
+                  near-identical messages.
+                  <em>The tool had started partly measuring its own output.</em> Workflows we’d
+                  already built looked bigger and more uniform than they really were, and they could
+                  crowd out the new ones we were actually trying to find.
+                </p>
+                <p>
+                  The fix was to make every message record where it came from. I added an
+                  <code>is_template</code> field to every conversation, and only clustered the ones
+                  where it was false. Template runs still counted toward usage, they just stopped
+                  getting mistaken for organic behavior.
+                </p>
+              </section>
+              <section aria-labelledby="outside-the-office">
+                <h2 tabindex="-1" id="outside-the-office">Outside the office</h2>
+                <p>
+                  Some of my best memories from Sequence happened outside the office. Our portfolio
+                  company was based in Georgia, so we flew down a lot to work directly with the
+                  people using what we built. That meant traveling together, living under the same
+                  roof, and getting to know each other well beyond work.
+                </p>
+                <p>
+                  My favorite week was our Series A offsite near Lake Oconee. We worked out of the
+                  portfolio company’s headquarters alongside their employees and hosted a hackathon
+                  to show them what AI could do for their day-to-day work. We’d iterate on features
+                  right there and get feedback straight from the people using them, which is about
+                  as forward-deployed as it gets. Outside of work, there was a private chef for
+                  steak night, a boat tour around the lake where we somehow caught a few fish, and a
+                  lot of HORSE on the house’s basketball hoop.
+                </p>
+                <p>
+                  Back at Waterloo, I also helped host two recruiting events for Sequence: a poker
+                  night with the UW Poker Club and a board game night with Blueprint. Felt great
+                  being on the other side of hiring for once!
+                </p>
+                <div class="sequence-photos">
+                  <figure class="story-media">
+                    <a
+                      href="/assets/sequence/lake-oconee.jpg"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open full-size image"
+                    >
+                      <img
+                        loading="lazy"
+                        src="/assets/sequence/lake-oconee.jpg"
+                        width="1536"
+                        height="1373"
+                        alt="Three teammates holding up a catch on a boat on Lake Oconee."
+                      />
+                    </a>
+                  </figure>
+                  <figure class="story-media">
+                    <a
+                      href="/assets/sequence/board-games.jpg"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open full-size image"
+                    >
+                      <img
+                        loading="lazy"
+                        src="/assets/sequence/board-games.jpg"
+                        width="1600"
+                        height="1003"
+                        alt="Three of us at the board game night with Blueprint at Waterloo."
+                      />
+                    </a>
+                  </figure>
+                </div>
+              </section>
+              <section aria-labelledby="takeaways">
+                <h2 tabindex="-1" id="takeaways">Takeaways</h2>
+                <p>
+                  They say you should only take advice from people you’d want to end up like.
+                  Luckily, I wanted to end up like pretty much everyone at Sequence. Here are ten
+                  things I picked up from conversations with them.
+                </p>
+                <ol class="takeaways">
+                  <li>
+                    <strong>Work so hard that failing becomes unreasonable.</strong> You can’t
+                    control your IQ, but you can control your work ethic.
+                  </li>
+                  <li>
+                    <strong>Life has four buckets: relationships, fun, health, and career.</strong>
+                    If you want to be great, you can only focus on two at a time.
+                  </li>
+                  <li>
+                    <strong>Your 20s are for building skills.</strong> Risk is at its lowest and
+                    upside at its highest, and I don’t have a family to support yet.
+                  </li>
+                  <li>
+                    <strong>How much you like your work tracks how good you are at it.</strong>
+                    Don’t choose a career by what you enjoy at first; choose it by what you’ll
+                    become great at. Once you’re great, the enjoyment follows.
+                  </li>
+                  <li>
+                    <strong>Check in with mentors and mentees every few months.</strong> It doesn’t
+                    have to be anything big. A quick text is enough.
+                  </li>
+                  <li><strong>Dogfood your own product.</strong></li>
+                  <li>
+                    <strong>Take initiative.</strong> Don’t wait to be told what to do. People
+                    notice.
+                  </li>
+                  <li>
+                    <strong
+                      >Build on primitives, keep things modular, and solve problems at the data
+                      layer first.</strong
+                    >
+                    You’ll have fewer bugs, and root causes are easier to trace upstream. If your
+                    house collapses, don’t rebuild it with more bricks. Check the foundation.
+                  </li>
+                  <li>
+                    <strong>Distribution and media can’t save a bad product.</strong> Good products
+                    speak for themselves.
+                  </li>
+                  <li>
+                    <strong>Rising too fast is a warning sign.</strong> A slower rise builds a
+                    deeper moat, more lessons from failure, and real expertise.
+                  </li>
+                </ol>
+                <p>
+                  All in all, it was an intense but rewarding four months. Before Sequence, most of
+                  my software work sat at the edges of a system: a dashboard here, a UI component or
+                  API endpoint there. At Sequence, I owned the parts underneath, from database
+                  schemas and data pipelines to scheduled jobs and the compute they run on. All the
+                  system design diagrams, data layer whiteboarding sessions, and Notion PRDs were
+                  worth it.
+                </p>
+                <p>
+                  <em
+                    >Thanks to Michael, Alex, Colin, Brayden, Kevin, Ernest, Tailai, Quinn, Cole,
+                    Jack, and Zach, it’s been a blast. Never been more bullish on a company.</em
+                  >
+                </p>
+                <figure class="story-media">
+                  <a
+                    href="/assets/sequence/team-dinner.jpg"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                  >
+                    <img
+                      loading="lazy"
+                      src="/assets/sequence/team-dinner.jpg"
+                      width="1881"
+                      height="1179"
+                      alt="The Sequence team sharing dinner around a table in the office."
+                    />
+                  </a>
+                </figure>
               </section>
             </div>
           </div>
